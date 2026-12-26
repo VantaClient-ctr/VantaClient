@@ -68,6 +68,19 @@ public class Tour implements FabricClientGameTest {
             Music.track().duration = 600000;
         });
         measure(t, "wylaczone");
+        t.runOnClient(mc -> {
+            Vanta.config.features.clear();
+            Vanta.config.features.put("lyrics", false);
+            Vanta.config.features.put("hudrate", false);
+        });
+        measure(t, "ekran-wprost");
+        t.runOnClient(mc -> Vanta.config.features.put("hudrate", true));
+        measure(t, "ekran-z-pamieci");
+        t.runOnClient(mc -> {
+            Vanta.config.features.put("song", false);
+            Vanta.config.features.put("lyrics", true);
+        });
+        measure(t, "tekst");
         t.runOnClient(mc -> Vanta.config.features.clear());
         measure(t, "domyslne");
         t.runOnClient(mc -> Feature.ALL.forEach(f -> Vanta.config.features.put(f.id(), !f.id().equals("hide") && !f.id().equals("blur"))));

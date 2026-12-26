@@ -97,7 +97,9 @@ public final class Visuals {
         double k = PET_SIDE.index() == 0 ? -1 : 1;
         Vec3 want = at.add(Math.cos(yaw) * 0.85 * k + Math.sin(yaw) * 0.25, 1.35 + 0.08 * Math.sin(time * 2.2), Math.sin(yaw) * 0.85 * k - Math.cos(yaw) * 0.25);
         petAt = petAt == null || petAt.distanceTo(want) > 6 ? want : petAt.lerp(want, 1 - Math.exp(-dt * 6));
-        Fx.sprite(Fx.GLOW, petAt.x, petAt.y, petAt.z, 0.55f * s, 0, Draw.alpha(Vanta.config.tint(), 0.35f));
+        // Poświata stoi kawałek dalej, bo inaczej zasłaniałaby połowę szklanki.
+        Vec3 behind = petAt.subtract(Fx.cam).normalize().scale(0.6 * s).add(petAt);
+        Fx.sprite(Fx.GLOW, behind.x, behind.y, behind.z, 0.62f * s, 0, Draw.alpha(Vanta.config.tint(), 0.35f));
         Fx.glass(petAt, 0.62f * s, (float) (time / 4 % 1 * 40), 0.06f * (float) Math.sin(time * 2.2));
         // Oczy mrugają co kilka sekund.
         float blink = time % 3.7 < 0.12 ? 0.25f : 1;
