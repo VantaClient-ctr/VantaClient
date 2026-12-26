@@ -2,6 +2,38 @@
   "required": true,
   "package": "pl.vanta.client.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": ["CapeMixin", "CrosshairMixin", "EffectsMixin", "HideMixin", "LoadingMixin", "PickMixin", "MouseMixin", "OutlineMixin", "ZoomMixin"],
-  "injectors": { "defaultRequire": 1 }
+  "client": [
+    "ButtonMixin",
+    "CapeMixin",
+    "CrosshairMixin",
+    "DayMixin",
+    "EditBoxMixin",
+    "EffectsMixin",
+    "FireMixin",
+    "FogMixin",
+    "HandMixin",
+    "HideMixin",
+    "HotbarMixin",
+    "LightMixin",
+    "LoadingMixin",
+    "MouseMixin",
+    "NickMixin",
+    "OverlayMixin",
+    "PickMixin",
+    "PrecipitationMixin",
+    "ScreenMixin",
+    "ShakeMixin",
+    "SkyColorMixin",
+    "SliderMixin",
+    "SwingMixin",
+    "TerrainMixin",
+    "TitleMixin",
+    "TooltipMixin",
+    "WeatherMixin",
+    "WorldLoadMixin",
+    "ZoomMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
 }

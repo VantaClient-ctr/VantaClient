@@ -34,17 +34,24 @@ public final class Config {
     public Map<String, String> texts = new HashMap<>();
 
     public boolean on(String id) {
+        if (id.equals("tint")) {
+            return flavor == Flavor.CUSTOM;
+        }
         Boolean v = features.get(id);
         return v != null ? v : Feature.of(id).start();
     }
 
     public void toggle(String id) {
-        features.put(id, !on(id));
+        if (id.equals("tint")) {
+            flavor = on(id) ? 0 : Flavor.CUSTOM;
+        } else {
+            features.put(id, !on(id));
+        }
         save();
     }
 
     public int tint() {
-        return Flavor.ALL[Math.floorMod(flavor, Flavor.ALL.length)].tint();
+        return Flavor.of(flavor);
     }
 
     public static Config load() {

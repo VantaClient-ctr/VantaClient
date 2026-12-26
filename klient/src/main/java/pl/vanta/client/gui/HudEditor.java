@@ -110,7 +110,7 @@ public final class HudEditor extends Screen {
     @Override
     public void onClose() {
         Vanta.config.save();
-        minecraft.setScreen(new VantaScreen());
+        minecraft.setScreen(new VantaScreen(null));
     }
 
     @Override

@@ -2,7 +2,7 @@ package pl.vanta.client;
 
 /** Jedno ustawienie funkcji: suwak, wybór z listy, przełącznik albo tekst. */
 public final class Setting {
-    public enum Kind { SLIDER, CHOICE, SWITCH, TEXT }
+    public enum Kind { SLIDER, CHOICE, SWITCH, TEXT, COLOR }
 
     public final Kind kind;
     public final String key, label, unit, defaultText;
@@ -36,6 +36,27 @@ public final class Setting {
 
     public static Setting text(String key, String label, String value) {
         return new Setting(Kind.TEXT, key, label, 0, 0, 0, "", 0, value);
+    }
+
+    /** Gotowe kolory do wyboru. Pierwszy to zawsze smak klienta, ostatni to tęcza. */
+    public static final int[] PALETTE = {0, 0xFFFFFFFF, 0xFFFF4D4D, 0xFFFF9E3D, 0xFFFFE066, 0xFF5CF27A, 0xFF4DE8FF, 0xFF4D7BFF, 0xFFB06BFF, 0xFFFF6BD0, 0xFF14161B, 0};
+
+    public static Setting color(String key, String label, int value) {
+        return new Setting(Kind.COLOR, key, label, 0, PALETTE.length - 1, 1, "", value, "");
+    }
+
+    public static int swatch(int i) {
+        return i == 0 ? Vanta.config.tint() : i == PALETTE.length - 1 ? Flavor.rainbow(0) : PALETTE[i];
+    }
+
+    public int color() {
+        return color(0);
+    }
+
+    /** `shift` przesuwa barwę, dzięki czemu tęcza układa się wzdłuż kształtu. */
+    public int color(float shift) {
+        boolean rainbow = index() == PALETTE.length - 1 || index() == 0 && Vanta.config.flavor == Flavor.RAINBOW;
+        return rainbow ? Flavor.rainbow(shift) : swatch(index());
     }
 
     public float get() {

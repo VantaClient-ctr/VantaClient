@@ -5,6 +5,7 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.event.client.player.ClientPlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.KeyMapping;
@@ -15,12 +16,15 @@ import net.minecraft.world.InteractionResult;
 import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import pl.vanta.client.fx.Visuals;
 import pl.vanta.client.gui.HudEditor;
 import pl.vanta.client.gui.VantaScreen;
 import pl.vanta.client.hud.Hud;
 import pl.vanta.client.music.LyricsWorld;
 import pl.vanta.client.music.Music;
+import pl.vanta.client.play.Fight;
 import pl.vanta.client.play.Lore;
+import pl.vanta.client.skin.Veil;
 
 public final class Vanta implements ClientModInitializer {
     public static final Logger LOG = LoggerFactory.getLogger("Vanta");
@@ -38,11 +42,19 @@ public final class Vanta implements ClientModInitializer {
         zoomKey = key("zoom", GLFW.GLFW_KEY_Z);
         hideKey = key("hide", GLFW.GLFW_KEY_H);
         loreKey = key("lore", GLFW.GLFW_KEY_UNKNOWN);
-        WorldRenderEvents.LAST.register(ctx -> LyricsWorld.draw(ctx.camera()));
+        WorldRenderEvents.LAST.register(ctx -> {
+            Visuals.draw(ctx.camera(), ctx.tickCounter().getGameTimeDeltaPartialTick(true));
+            LyricsWorld.draw(ctx.camera());
+        });
+        // Zwykły obrys bloku znika, gdy rysuje go Vanta.
+        WorldRenderEvents.BLOCK_OUTLINE.register((ctx, block) -> !config.on("outline"));
+        ClientPlayerBlockBreakEvents.AFTER.register((level, player, pos, state) -> Visuals.broken(pos));
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             Zoom.tick(mc);
             Visuals.tick(mc);
             Music.tick(mc);
+            Fight.tick(mc);
+            Veil.tick(mc);
             Lore.tick(mc);
             while (hideKey.consumeClick()) {
                 config.toggle("hide");
@@ -54,13 +66,14 @@ public final class Vanta implements ClientModInitializer {
             }
             while (menuKey.consumeClick()) {
                 if (mc.screen == null) {
-                    mc.setScreen(new VantaScreen());
+                    mc.setScreen(new VantaScreen(null));
                 }
             }
         });
         AttackEntityCallback.EVENT.register((player, level, hand, target, hit) -> {
             if (level.isClientSide) {
                 Visuals.hit(target);
+                Fight.hit(player, target);
             }
             return InteractionResult.PASS;
         });

@@ -29,59 +29,118 @@ public final class Draw {
         return out;
     }
 
+    /** Powiększenie całego menu. Dzięki niemu rogi liczą się w prawdziwych pikselach ekranu. */
+    public static float zoom = 1;
+
+    private static float pixels() {
+        return (float) Minecraft.getInstance().getWindow().getGuiScale() * zoom;
+    }
+
     /** Zaokrąglony prostokąt z wygładzonymi rogami, liczony w pikselach ekranu. */
     public static void round(GuiGraphics g, float x, float y, float w, float h, float r, int color) {
         round(g, x, y, w, h, r, color, color);
     }
 
     public static void round(GuiGraphics g, float x, float y, float w, float h, float r, int top, int bottom) {
-        if (w <= 0 || h <= 0) {
+        round(g, x, y, w, h, r, r, top, bottom);
+    }
+
+    /** Osobne zaokrąglenie góry i dołu. */
+    public static void round(GuiGraphics g, float x, float y, float w, float h, float up, float down, int top, int bottom) {
+        if (w <= 0 || h <= 0 || (top >>> 24) + (bottom >>> 24) == 0) {
             return;
         }
-        float s = (float) Minecraft.getInstance().getWindow().getGuiScale();
+        float s = pixels();
         int x0 = Math.round(x * s), y0 = Math.round(y * s), x1 = Math.round((x + w) * s), y1 = Math.round((y + h) * s);
-        int hh = y1 - y0, rad = Math.min(Math.round(r * s), Math.min(x1 - x0, hh) / 2);
+        int hh = y1 - y0, most = Math.min(x1 - x0, hh) / 2, a = Math.min(Math.round(up * s), most), b = Math.min(Math.round(down * s), most);
         push(g);
         scale(g, 1 / s);
-        for (int i = 0; i < hh; i++) {
-            int d = Math.min(i, hh - 1 - i);
-            if (d >= rad) {
-                int end = top == bottom ? hh - rad : i + 1;
-                g.fill(x0, y0 + i, x1, y0 + end, mix(top, bottom, i / (float) hh));
-                i = end - 1;
-                continue;
-            }
-            double dy = rad - d - 0.5, inset = rad - Math.sqrt((double) rad * rad - dy * dy);
-            int full = (int) Math.ceil(inset), c = mix(top, bottom, i / (float) hh);
-            float edge = (float) (full - inset);
-            g.fill(x0 + full, y0 + i, x1 - full, y0 + i + 1, c);
-            if (edge > 0.04f && full > 0) {
-                g.fill(x0 + full - 1, y0 + i, x0 + full, y0 + i + 1, alpha(c, edge));
-                g.fill(x1 - full, y0 + i, x1 - full + 1, y0 + i + 1, alpha(c, edge));
+        for (int i = 0; i < a; i++) {
+            arc(g, x0, x1, y0 + i, a, i, mix(top, bottom, i / (float) hh));
+        }
+        for (int i = 0; i < b; i++) {
+            arc(g, x0, x1, y1 - 1 - i, b, i, mix(top, bottom, (hh - 1 - i) / (float) hh));
+        }
+        if (hh > a + b) {
+            if (top == bottom) {
+                g.fill(x0, y0 + a, x1, y1 - b, top);
+            } else {
+                g.fillGradient(x0, y0 + a, x1, y1 - b, mix(top, bottom, a / (float) hh), mix(top, bottom, 1 - b / (float) hh));
             }
         }
         pop(g);
     }
 
-    /** Słupek o dokładności jednego piksela ekranu, do rysowania fal. */
-    public static void column(GuiGraphics g, float x, float top, float w, float bottom, int color) {
-        float s = (float) Minecraft.getInstance().getWindow().getGuiScale();
-        push(g);
-        scale(g, 1 / s);
-        g.fill(Math.round(x * s), Math.round(top * s), Math.round((x + w) * s), Math.round(bottom * s), color);
-        pop(g);
+    private static void arc(GuiGraphics g, int x0, int x1, int y, int rad, int i, int c) {
+        double dy = rad - i - 0.5, inset = rad - Math.sqrt((double) rad * rad - dy * dy);
+        // Blisko szczytu łuku krawędź jest prawie pozioma, więc wygładzamy ją na kilku pikselach.
+        double dyIn = Math.max(0, dy - 0.5), dyOut = Math.min(rad, dy + 0.5);
+        double in = rad - Math.sqrt((double) rad * rad - dyIn * dyIn), outEdge = rad - Math.sqrt((double) rad * rad - dyOut * dyOut);
+        int from = (int) Math.floor(in), to = (int) Math.ceil(Math.max(outEdge, inset));
+        for (int p = from; p < to; p++) {
+            double dx = rad - p - 0.5, d = rad - Math.sqrt(dx * dx + dy * dy) + 0.5;
+            if (d > 0.03) {
+                int e = alpha(c, (float) Math.min(1, d));
+                g.fill(x0 + p, y, x0 + p + 1, y + 1, e);
+                g.fill(x1 - p - 1, y, x1 - p, y + 1, e);
+            }
+        }
+        g.fill(x0 + to, y, x1 - to, y + 1, c);
     }
 
     /** Ciemne szkło z jaśniejszą krawędzią u góry. */
     public static void glass(GuiGraphics g, float x, float y, float w, float h, float r, float hover) {
-        float px = 1 / (float) Minecraft.getInstance().getWindow().getGuiScale();
-        round(g, x, y, w, h, r, mix(0x50FFFFFF, 0x90FFFFFF, hover), mix(0x16FFFFFF, 0x30FFFFFF, hover));
-        round(g, x + px, y + px, w - 2 * px, h - 2 * px, r - px, mix(0xD8101216, 0xD81B1D23, hover), mix(0xD808090B, 0xD8121317, hover));
+        glass(g, x, y, w, h, r, hover, 1);
+    }
+
+    public static void glass(GuiGraphics g, float x, float y, float w, float h, float r, float hover, float a) {
+        float px = 1 / pixels();
+        round(g, x, y, w, h, r, alpha(mix(0x48FFFFFF, 0x90FFFFFF, hover), a), alpha(mix(0x14FFFFFF, 0x34FFFFFF, hover), a));
+        round(g, x + px, y + px, w - 2 * px, h - 2 * px, r - px, alpha(mix(0xDC13151A, 0xDC1F2229, hover), a), alpha(mix(0xDC090A0D, 0xDC14161B, hover), a));
+    }
+
+    /** Miękki cień albo poświata za panelem. */
+    public static void shadow(GuiGraphics g, float x, float y, float w, float h, float spread, int color) {
+        float[] xs = {x - spread, x + spread, x + w - spread, x + w + spread}, ys = {y - spread, y + spread, y + h - spread, y + h + spread};
+        int[] t = {0, 60, 68, 128};
+        for (int i = 0; i < 3; i++) {
+            for (int j = 0; j < 3; j++) {
+                part(g, SHADOW, xs[i], ys[j], xs[i + 1] - xs[i], ys[j + 1] - ys[j], t[i], t[j], t[i + 1] - t[i], t[j + 1] - t[j], 128, 128, color);
+            }
+        }
+    }
+
+    private static final ResourceLocation SHADOW = Vanta.id("textures/art/shadow.png"), WAVE = Vanta.id("textures/art/wave.png");
+
+    /** Wycinek obrazka rozciągnięty na dowolny prostokąt. */
+    public static void part(GuiGraphics g, ResourceLocation tex, float x, float y, float w, float h, float u, float v, int uw, int vh, int tw, int th, int color) {
+        if (w <= 0 || h <= 0 || color >>> 24 == 0) {
+            return;
+        }
+        push(g);
+        translate(g, x, y);
+        g.pose().scale(w / uw, h / vh, 1);
+        g.blit(RenderType::guiTextured, tex, 0, 0, u, v, uw, vh, tw, th, color);
+        pop(g);
+    }
+
+    /** Napój z falującą powierzchnią. `level` to wysokość od dołu. */
+    public static void liquid(GuiGraphics g, float x, float y, float w, float h, float r, float level, float phase, int top, int bottom) {
+        float crest = 7, body = Math.max(r, level - crest);
+        double t = System.currentTimeMillis() % 3600000 / 1000.0;
+        float shift = (float) ((t * 26 + phase * 97) % 512);
+        part(g, WAVE, x, y + h - body - crest, w, crest, shift, 0, Math.max(1, Math.round(w * 3.2f)), 64, 512, 64, top);
+        round(g, x, y + h - body, w, body, 0, r, top, bottom);
+    }
+
+    /** Klatka z arkusza animacji. */
+    public static void frame(GuiGraphics g, ResourceLocation tex, int cols, int rows, int i, int fw, int fh, float x, float y, float h, int color) {
+        part(g, tex, x, y, h * fw / fh, h, i % cols * fw, i / cols * fh, fw, fh, cols * fw, rows * fh, color);
     }
 
     public static void toggle(GuiGraphics g, float x, float y, float t) {
         int tint = Vanta.config.tint();
-        round(g, x, y, 24, 13, 6.5f, mix(0x30FFFFFF, tint, t));
+        round(g, x, y, 24, 13, 6.5f, mix(0x34FFFFFF, mix(tint, 0xFFFFFFFF, 0.15f), t), mix(0x24FFFFFF, tint, t));
         round(g, x + 1.5f + 11 * t, y + 1.5f, 10, 10, 5, mix(SOFT, 0xFFFFFFFF, t));
     }
 
