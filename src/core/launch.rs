@@ -60,8 +60,20 @@ pub fn command_line(
     ];
     let fill = |s: String| vars.iter().fold(s, |s, (k, v)| s.replace(&format!("${{{k}}}"), v));
 
-    let mut out = vec![format!("-Xmx{}M", inst.ram_mb), format!("-Xms{}M", inst.ram_mb.min(1024))];
-    out.extend(["-XX:+UseG1GC", "-XX:MaxGCPauseMillis=40", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-Dstderr.encoding=UTF-8"].map(String::from));
+    // Połowa pamięci od razu, żeby gra nie ścinała przy jej powiększaniu.
+    let mut out = vec![format!("-Xmx{}M", inst.ram_mb), format!("-Xms{}M", (inst.ram_mb / 2).max(512).min(inst.ram_mb))];
+    // Te same ustawienia sprzątania pamięci, których używa oficjalny launcher: krótsze i rzadsze przerwy.
+    out.extend([
+        "-XX:+UnlockExperimentalVMOptions",
+        "-XX:+UseG1GC",
+        "-XX:G1NewSizePercent=20",
+        "-XX:G1ReservePercent=20",
+        "-XX:MaxGCPauseMillis=50",
+        "-XX:G1HeapRegionSize=32M",
+        "-XX:+PerfDisableSharedMem",
+        "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8",
+        "-Dstderr.encoding=UTF-8",
+    ].map(String::from));
     out.extend(extra_jvm.split_whitespace().map(str::to_owned));
     out.extend(game.log_arg.clone());
     if game.jvm_args.is_empty() {
@@ -92,6 +104,21 @@ pub fn command_line(
     out
 }
 
+/// Na laptopach Windows potrafi uruchomić Javę na słabszej, wbudowanej karcie. Prosimy o mocniejszą,
+/// tak samo jak w Ustawieniach pod „Grafika”. Wybór gracza, jeśli już jest, zostaje.
+#[cfg(windows)]
+fn prefer_fast_gpu(java: &std::path::Path) {
+    use std::os::windows::process::CommandExt;
+    const KEY: &str = r"HKCU\Software\Microsoft\DirectX\UserGpuPreferences";
+    let java = java.to_string_lossy().into_owned();
+    let reg = |args: &[&str]| {
+        Command::new("reg").args(args).creation_flags(0x0800_0000).stdout(Stdio::null()).stderr(Stdio::null()).status().is_ok_and(|s| s.success())
+    };
+    if !reg(&["query", KEY, "/v", &java]) {
+        reg(&["add", KEY, "/v", &java, "/t", "REG_SZ", "/d", "GpuPreference=2;", "/f"]);
+    }
+}
+
 pub fn spawn(paths: &Paths, inst: &Instance, game: &Installed, args: &[String]) -> Result<Child> {
     let dir = paths.game_dir(inst);
     std::fs::create_dir_all(&dir)?;
@@ -100,7 +127,8 @@ pub fn spawn(paths: &Paths, inst: &Instance, game: &Installed, args: &[String]) 
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
-        c.creation_flags(0x0800_0000); // Bez okna konsoli.
+        c.creation_flags(0x0800_0000 | 0x0000_8000); // Bez okna konsoli i z trochę wyższym priorytetem niż programy w tle.
+        prefer_fast_gpu(&game.java);
     }
     c.spawn().context("Java nie chce się uruchomić. Usuń folder „java” w danych launchera i spróbuj ponownie")
 }
