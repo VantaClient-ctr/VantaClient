@@ -17,8 +17,6 @@ dependencies {
     mappings loom.officialMojangMappings()
     modImplementation "net.fabricmc:fabric-loader:${project.loader}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fapi}"
-    // Zestaw FPS z launchera, tylko do próby zgodności.
-    modLocalRuntime fileTree(dir: 'zestaw', include: '*.jar')
 }
 
 processResources {
@@ -29,3 +27,15 @@ processResources {
 
 java { toolchain.languageVersion = JavaLanguageVersion.of(21) }
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+// Próba zgodności z zestawem FPS z launchera: mody trafiają do folderu gry testowej.
+afterEvaluate {
+    tasks.named('runClientGameTest') {
+        doFirst {
+            copy {
+                from fileTree(dir: 'zestaw', include: '*.jar')
+                into layout.buildDirectory.dir('run/clientGameTest/mods')
+            }
+        }
+    }
+}
