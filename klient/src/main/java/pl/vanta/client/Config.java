@@ -28,17 +28,14 @@ public final class Config {
     }
 
     public int flavor = 0;
-    public float zoom = 4;
-    public int crosshairSize = 5;
-    public int crosshairGap = 3;
     public Map<String, Boolean> features = new HashMap<>();
     public Map<String, Place> places = new HashMap<>();
-
-    /** Te funkcje zaczynają wyłączone. */
-    private static final java.util.Set<String> OFF = java.util.Set.of("crosshair", "trail");
+    public Map<String, Float> numbers = new HashMap<>();
+    public Map<String, String> texts = new HashMap<>();
 
     public boolean on(String id) {
-        return features.getOrDefault(id, !OFF.contains(id));
+        Boolean v = features.get(id);
+        return v != null ? v : Feature.of(id).start();
     }
 
     public void toggle(String id) {
@@ -54,7 +51,7 @@ public final class Config {
         try {
             if (Files.exists(FILE)) {
                 Config c = GSON.fromJson(Files.readString(FILE), Config.class);
-                if (c != null && c.features != null && c.places != null) {
+                if (c != null && c.features != null && c.places != null && c.numbers != null && c.texts != null) {
                     return c;
                 }
             }

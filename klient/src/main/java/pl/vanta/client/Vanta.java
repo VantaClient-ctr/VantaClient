@@ -6,8 +6,10 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionResult;
 import org.lwjgl.glfw.GLFW;
@@ -16,11 +18,14 @@ import org.slf4j.LoggerFactory;
 import pl.vanta.client.gui.HudEditor;
 import pl.vanta.client.gui.VantaScreen;
 import pl.vanta.client.hud.Hud;
+import pl.vanta.client.music.LyricsWorld;
+import pl.vanta.client.music.Music;
+import pl.vanta.client.play.Lore;
 
 public final class Vanta implements ClientModInitializer {
     public static final Logger LOG = LoggerFactory.getLogger("Vanta");
     public static Config config;
-    public static KeyMapping menuKey, zoomKey;
+    public static KeyMapping menuKey, zoomKey, hideKey, loreKey;
 
     public static ResourceLocation id(String path) {
         return ResourceLocation.fromNamespaceAndPath("vanta", path);
@@ -31,9 +36,22 @@ public final class Vanta implements ClientModInitializer {
         config = Config.load();
         menuKey = key("menu", GLFW.GLFW_KEY_RIGHT_SHIFT);
         zoomKey = key("zoom", GLFW.GLFW_KEY_Z);
+        hideKey = key("hide", GLFW.GLFW_KEY_H);
+        loreKey = key("lore", GLFW.GLFW_KEY_UNKNOWN);
+        WorldRenderEvents.LAST.register(ctx -> LyricsWorld.draw(ctx.camera()));
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             Zoom.tick(mc);
             Visuals.tick(mc);
+            Music.tick(mc);
+            Lore.tick(mc);
+            while (hideKey.consumeClick()) {
+                config.toggle("hide");
+                mc.gui.setOverlayMessage(Component.literal(config.on("hide") ? "Gracze ukryci" : "Gracze widoczni"), false);
+            }
+            while (loreKey.consumeClick()) {
+                Feature.LORE_FULL.set(Feature.LORE_FULL.on() ? 0 : 1);
+                config.save();
+            }
             while (menuKey.consumeClick()) {
                 if (mc.screen == null) {
                     mc.setScreen(new VantaScreen());
@@ -48,11 +66,15 @@ public final class Vanta implements ClientModInitializer {
         });
         HudRenderCallback.EVENT.register((g, delta) -> {
             Minecraft mc = Minecraft.getInstance();
-            boolean own = mc.screen instanceof VantaScreen || mc.screen instanceof HudEditor;
+            boolean own = mc.screen instanceof VantaScreen s && !s.live() || mc.screen instanceof HudEditor;
             if (!mc.options.hideGui && !mc.getDebugOverlay().showDebugScreen() && !own) {
                 Hud.render(g, false);
             }
         });
+    }
+
+    public static String keyName(KeyMapping k) {
+        return k.getTranslatedKeyMessage().getString().toUpperCase();
     }
 
     private static KeyMapping key(String name, int code) {

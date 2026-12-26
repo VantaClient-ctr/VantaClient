@@ -19,7 +19,7 @@ public final class Visuals {
             return;
         }
         RandomSource r = mc.level.random;
-        for (int i = 0; i < 14; i++) {
+        for (int i = 0; i < Feature.HITS_COUNT.index(); i++) {
             double x = target.getX() + (r.nextDouble() - 0.5) * target.getBbWidth() * 1.4;
             double y = target.getY() + r.nextDouble() * target.getBbHeight();
             double z = target.getZ() + (r.nextDouble() - 0.5) * target.getBbWidth() * 1.4;
@@ -35,7 +35,7 @@ public final class Visuals {
         if (move.horizontalDistanceSqr() > 0.004) {
             for (int i = 0; i < 2; i++) {
                 double t = i / 2.0;
-                mc.level.addParticle(dust(0.8f), mc.player.getX() - move.x * t, mc.player.getY() + 0.12, mc.player.getZ() - move.z * t, 0, 0, 0);
+                mc.level.addParticle(dust(Feature.TRAIL_SIZE.get()), mc.player.getX() - move.x * t, mc.player.getY() + 0.12, mc.player.getZ() - move.z * t, 0, 0, 0);
             }
         }
     }

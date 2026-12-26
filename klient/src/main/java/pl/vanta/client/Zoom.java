@@ -17,7 +17,7 @@ public final class Zoom {
     static void tick(Minecraft mc) {
         previous = level;
         if (!active()) {
-            factor = Vanta.config.zoom;
+            factor = Feature.ZOOM.get();
         }
         float target = active() ? 1 / factor : 1;
         level += (target - level) * 0.55f;

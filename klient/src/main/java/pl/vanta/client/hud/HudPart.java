@@ -6,13 +6,11 @@ import pl.vanta.client.Vanta;
 
 /** Jeden element na ekranie gry. Rysuje się od punktu (0, 0). */
 public abstract class HudPart {
-    public final String id, name, about;
+    public final String id;
     private final float defaultX, defaultY;
 
-    protected HudPart(String id, String name, String about, float x, float y) {
+    protected HudPart(String id, float x, float y) {
         this.id = id;
-        this.name = name;
-        this.about = about;
         this.defaultX = x;
         this.defaultY = y;
     }

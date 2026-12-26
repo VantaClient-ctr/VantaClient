@@ -8,6 +8,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import pl.vanta.client.Feature;
 import pl.vanta.client.Vanta;
 import pl.vanta.client.gui.Draw;
 
@@ -24,14 +25,17 @@ abstract class CrosshairMixin {
             return;
         }
         float cx = g.guiWidth() / 2f, cy = g.guiHeight() / 2f;
-        int size = Vanta.config.crosshairSize, gap = Vanta.config.crosshairGap;
+        float size = Feature.CROSS_SIZE.get(), gap = Feature.CROSS_GAP.get(), w = Feature.CROSS_WIDTH.get();
         for (int pass = 0; pass < 2; pass++) {
             float o = pass == 0 ? 0.5f : 0; // Ciemny obrys, żeby było widać na śniegu.
             int c = pass == 0 ? 0x90000000 : Vanta.config.tint();
-            Draw.round(g, cx - gap - size - o, cy - 0.5f - o, size + 2 * o, 1 + 2 * o, 0, c);
-            Draw.round(g, cx + gap - o, cy - 0.5f - o, size + 2 * o, 1 + 2 * o, 0, c);
-            Draw.round(g, cx - 0.5f - o, cy - gap - size - o, 1 + 2 * o, size + 2 * o, 0, c);
-            Draw.round(g, cx - 0.5f - o, cy + gap - o, 1 + 2 * o, size + 2 * o, 0, c);
+            if (Feature.CROSS_DOT.on()) {
+                Draw.round(g, cx - w / 2 - o, cy - w / 2 - o, w + 2 * o, w + 2 * o, 0, c);
+            }
+            Draw.round(g, cx - gap - size - o, cy - w / 2 - o, size + 2 * o, w + 2 * o, 0, c);
+            Draw.round(g, cx + gap - o, cy - w / 2 - o, size + 2 * o, w + 2 * o, 0, c);
+            Draw.round(g, cx - w / 2 - o, cy - gap - size - o, w + 2 * o, size + 2 * o, 0, c);
+            Draw.round(g, cx - w / 2 - o, cy + gap - o, w + 2 * o, size + 2 * o, 0, c);
         }
     }
 }

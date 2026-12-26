@@ -63,6 +63,15 @@ public final class Draw {
         pop(g);
     }
 
+    /** Słupek o dokładności jednego piksela ekranu, do rysowania fal. */
+    public static void column(GuiGraphics g, float x, float top, float w, float bottom, int color) {
+        float s = (float) Minecraft.getInstance().getWindow().getGuiScale();
+        push(g);
+        scale(g, 1 / s);
+        g.fill(Math.round(x * s), Math.round(top * s), Math.round((x + w) * s), Math.round(bottom * s), color);
+        pop(g);
+    }
+
     /** Ciemne szkło z jaśniejszą krawędzią u góry. */
     public static void glass(GuiGraphics g, float x, float y, float w, float h, float r, float hover) {
         float px = 1 / (float) Minecraft.getInstance().getWindow().getGuiScale();
@@ -78,6 +87,26 @@ public final class Draw {
 
     public static Component ui(String s) {
         return Component.literal(s).withStyle(UI);
+    }
+
+    /** Zapas z czcionki gry, gdy brakuje liter, na przykład w japońskich tytułach. */
+    public static Component wide(String s) {
+        return Component.literal(s).withStyle(Style.EMPTY.withFont(Vanta.id("ui_big")));
+    }
+
+    public static Component icon(String s) {
+        return Component.literal(s).withStyle(Style.EMPTY.withFont(Vanta.id("icons")));
+    }
+
+    /** Skraca tekst wielokropkiem do podanej szerokości. */
+    public static Component fit(String s, float max) {
+        if (width(wide(s)) <= max) {
+            return wide(s);
+        }
+        while (!s.isEmpty() && width(wide(s + "…")) > max) {
+            s = s.substring(0, s.length() - 1);
+        }
+        return wide(s.stripTrailing() + "…");
     }
 
     public static Component title(String s) {
@@ -102,7 +131,12 @@ public final class Draw {
 
     /** Fragment obrazka od wysokości `from` do `to` (0..1). */
     public static void image(GuiGraphics g, ResourceLocation tex, float x, float y, float size, float from, float to, int color) {
-        int n = 256, a = Math.round(n * from), b = Math.round(n * to);
+        picture(g, tex, x, y, size, 256, from, to, color);
+    }
+
+    /** `n` to bok obrazka w pikselach. */
+    public static void picture(GuiGraphics g, ResourceLocation tex, float x, float y, float size, int n, float from, float to, int color) {
+        int a = Math.round(n * from), b = Math.round(n * to);
         if (b <= a) {
             return;
         }

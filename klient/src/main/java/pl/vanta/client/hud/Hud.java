@@ -11,12 +11,14 @@ import java.util.List;
 public final class Hud {
     public static final int MARGIN = 6;
     public static final List<HudPart> PARTS = List.of(
-        new Parts.Info("fps", "FPS", "Liczba klatek na sekundę", 0, mc -> mc.getFps() + " FPS"),
-        new Parts.Info("ping", "Ping", "Opóźnienie do serwera", 20, Parts::ping),
-        new Parts.Info("coords", "Współrzędne", "Pozycja i kierunek", 40, Parts::coords),
+        new Parts.Info("fps", 0, mc -> mc.getFps() + " FPS"),
+        new Parts.Info("ping", 20, Parts::ping),
+        new Parts.Info("coords", 40, Parts::coords),
         new Parts.Keys(),
         new Parts.Armor(),
-        new Parts.Effects());
+        new Parts.Effects(),
+        new Parts.Song(),
+        new Parts.LoreText());
 
     private Hud() {}
 
