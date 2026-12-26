@@ -17,7 +17,10 @@ import pl.vanta.client.gui.VantaScreen;
 public class Tour implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext t) {
-        t.runOnClient(mc -> mc.options.guiScale().set(2));
+        t.runOnClient(mc -> {
+            mc.options.guiScale().set(2);
+            mc.options.particles().set(net.minecraft.server.level.ParticleStatus.ALL);
+        });
         try (var world = t.worldBuilder().create()) {
             world.getClientWorld().waitForChunksRender();
             t.runOnClient(mc -> {
@@ -56,6 +59,12 @@ public class Tour implements FabricClientGameTest {
             t.takeScreenshot("6-peleryna");
             t.getInput().releaseKey(GLFW.GLFW_KEY_S);
             t.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
+            world.getServer().runCommand("execute as @p at @s run tp @s ~ ~ ~ 0 20");
+            world.getServer().runCommand("execute at @p run summon cow ~ ~ ~2.2 {NoAI:1b}");
+            t.waitTicks(15);
+            t.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+            t.waitTicks(2);
+            t.takeScreenshot("6b-uderzenie");
             t.getInput().holdKey(GLFW.GLFW_KEY_Z);
             t.waitTicks(20);
             t.takeScreenshot("7-zoom");

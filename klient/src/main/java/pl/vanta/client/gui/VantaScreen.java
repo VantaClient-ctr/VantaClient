@@ -136,7 +136,7 @@ public final class VantaScreen extends Screen {
         float max = Math.max(0, rows * (CARD + GAP) - GAP - (bottom - bodyTop()));
         scrollTo = Mth.clamp(scrollTo, 0, max);
         scroll += (scrollTo - scroll) * 0.3f;
-        g.enableScissor((int) (x * k), (int) (bodyTop() * k) - 1, (int) ((x + W) * k), (int) (bottom * k) + 1);
+        g.enableScissor((int) x, (int) bodyTop() - 1, (int) x + W, (int) bottom + 1); // Gra sama uwzględnia skalę.
         for (int i = 0; i < cards.size(); i++) {
             Card c = cards.get(i);
             float cx = cardX(i), cy = cardY(i);
