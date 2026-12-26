@@ -2,7 +2,6 @@ package pl.vanta.test;
 
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
-import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.player.RemotePlayer;
@@ -40,13 +39,14 @@ public class Tour implements FabricClientGameTest {
     }
 
     private static void big(ClientGameTestContext t, String name) {
-        t.takeScreenshot(TestScreenshotOptions.of(name).withSize(1600, 900));
+        t.takeScreenshot(name);
     }
 
     @Override
     public void runTest(ClientGameTestContext t) {
         t.runOnClient(mc -> {
-            mc.options.guiScale().set(2);
+            mc.options.guiScale().set(3);
+            mc.getWindow().setWindowed(1600, 900);
             mc.options.particles().set(net.minecraft.server.level.ParticleStatus.ALL);
         });
         t.waitTicks(30);

@@ -2,6 +2,8 @@ package pl.vanta.client.skin;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tesselator;
@@ -86,17 +88,17 @@ public final class Veil {
             RenderType.guiTextured(LAST).draw(b.buildOrThrow());
         }
         frame = now;
-        GL30.glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, main.frameBufferId);
-        GL30.glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, copy.frameBufferId);
+        GlStateManager._glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, main.frameBufferId);
+        GlStateManager._glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, copy.frameBufferId);
         GL30.glBlitFramebuffer(0, 0, main.width, main.height, 0, 0, copy.width, copy.height, GL11.GL_COLOR_BUFFER_BIT, GL11.GL_NEAREST);
         // Pełne krycie w całej kopii, bo gra zostawia tam przypadkowe wartości.
-        GL11.glColorMask(false, false, false, true);
+        RenderSystem.colorMask(false, false, false, true);
         float[] was = new float[4];
         GL11.glGetFloatv(GL11.GL_COLOR_CLEAR_VALUE, was);
         GL11.glClearColor(0, 0, 0, 1);
         GL11.glClear(GL11.GL_COLOR_BUFFER_BIT);
         GL11.glClearColor(was[0], was[1], was[2], was[3]);
-        GL11.glColorMask(true, true, true, true);
+        RenderSystem.colorMask(true, true, true, true);
         main.bindWrite(true);
     }
 
