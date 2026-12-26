@@ -106,11 +106,7 @@ public final class Title extends TitleScreen {
     }
 
     private boolean has() {
-        try (var access = minecraft.getLevelSource().createAccess(DEMO)) {
-            return access.getSummary() != null;
-        } catch (Exception e) {
-            return false;
-        }
+        return minecraft.getLevelSource().levelExists(DEMO);
     }
 
     private void demo() {
@@ -155,8 +151,8 @@ public final class Title extends TitleScreen {
 
         Draw.push(g);
         Draw.translate(g, (1 - in) * -16, 0);
-        for (var w : renderables) {
-            w.render(g, mx, my, pt);
+        for (var c : children()) {
+            ((Big) c).render(g, mx, my, pt);
         }
         Draw.pop(g);
 
@@ -169,8 +165,8 @@ public final class Title extends TitleScreen {
             Draw.pop(g);
         }
         float s = 0.8f * k;
-        Component c = Draw.ui("Copyright Mojang AB. Do not distribute!"), who = Draw.ui("Vanta Client " + VantaScreen.VERSION);
-        Draw.text(g, c, width - Draw.width(c) * s - 8 * k, height - 13 * k, s, 0xFF9AA3AB);
+        Component law = Draw.ui("Copyright Mojang AB. Do not distribute!"), who = Draw.ui("Vanta Client " + VantaScreen.VERSION);
+        Draw.text(g, law, width - Draw.width(law) * s - 8 * k, height - 13 * k, s, 0xFF9AA3AB);
         Draw.text(g, who, x + 2 * k, height - 13 * k, s, 0xFF9AA3AB);
     }
 
