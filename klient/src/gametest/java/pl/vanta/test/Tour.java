@@ -257,6 +257,56 @@ public class Tour implements FabricClientGameTest {
             });
             t.waitTicks(30);
             big(t, "8b-noc");
+            t.runOnClient(mc -> mc.player.removeAllEffects());
+            for (pl.vanta.client.Preset set : pl.vanta.client.Preset.ALL) {
+                t.runOnClient(mc -> {
+                    Vanta.config.flavor = 0;
+                    set.apply();
+                });
+                t.getInput().holdKey(GLFW.GLFW_KEY_W);
+                t.getInput().holdKey(GLFW.GLFW_KEY_SPACE);
+                t.waitTicks(20);
+                t.takeScreenshot("9z-" + set.name().split(" ")[0]);
+                t.getInput().releaseKey(GLFW.GLFW_KEY_W);
+                t.getInput().releaseKey(GLFW.GLFW_KEY_SPACE);
+            }
+            // Wszystko naraz, z każdym ustawieniem po kolei.
+            t.runOnClient(mc -> Feature.ALL.forEach(f -> Vanta.config.features.put(f.id(), !f.id().equals("hide"))));
+            for (int i = 0; i < 12; i++) {
+                int n = i;
+                t.runOnClient(mc -> {
+                    Vanta.config.flavor = n % pl.vanta.client.Flavor.ALL.length;
+                    for (Feature f : Feature.ALL) {
+                        for (pl.vanta.client.Setting x : f.settings()) {
+                            if (x.kind != pl.vanta.client.Setting.Kind.TEXT && f.tab() != Feature.MUSIC) {
+                                x.set(x.min + (x.max - x.min) * (x.options.length > 0 || x.kind == pl.vanta.client.Setting.Kind.COLOR ? n % (x.max + 1) / Math.max(1, x.max) : n / 11f));
+                            }
+                        }
+                    }
+                    mc.options.setCameraType(net.minecraft.client.CameraType.values()[n % 3]);
+                    mc.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+                });
+                t.waitTicks(8);
+                if (n % 4 == 1) {
+                    t.takeScreenshot("9y-wszystko-" + n);
+                }
+            }
+            t.runOnClient(mc -> {
+                Vanta.config.features.clear();
+                Vanta.config.numbers.clear();
+                Vanta.config.flavor = 0;
+                mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+            });
+            world.getServer().runCommand("gamemode creative @p");
+            t.waitTicks(5);
+            t.setScreen(() -> {
+                var mc = net.minecraft.client.Minecraft.getInstance();
+                return new net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen(mc.player, mc.level.enabledFeatures(), true);
+            });
+            t.getInput().setCursorPos(800, 420);
+            t.waitTicks(8);
+            t.takeScreenshot("9x-kreatywny");
+            t.setScreen(() -> null);
         }
     }
 }

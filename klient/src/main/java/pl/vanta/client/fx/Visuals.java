@@ -98,15 +98,19 @@ public final class Visuals {
         if (!mc.options.hideGui) {
             block(mc, dt);
         }
-        if (on("air")) {
-            Air.draw(camera);
-        }
         Vec3 at = p.getPosition(pt);
         ribbon(at, p, pt);
         rings();
-        Sparks.draw(pt);
         if (!p.isInvisible() && !p.isSpectator()) {
             self(p, at, pt, dt, camera.isDetached());
+            if (on("orbit")) {
+                orbit(at, p.getBbHeight(), System.nanoTime() / 1e9 % 10000);
+            }
+        }
+        // Drobne światełka idą na końcu, bo inaczej wycinałyby dziury w skrzydłach.
+        Sparks.draw(pt);
+        if (on("air")) {
+            Air.draw(camera);
         }
         Fx.end();
     }
@@ -126,9 +130,6 @@ public final class Visuals {
                     Fx.flat(Fx.SPARK, ground.x + Math.cos(b) * r * 0.93, ground.y + 0.03, ground.z + Math.sin(b) * r * 0.93, 0.22f * r, 0, Draw.alpha(Draw.mix(FEET_COLOR.color(i * 0.2f), 0xFFFFFFFF, 0.4f), a));
                 }
             }
-        }
-        if (on("orbit")) {
-            orbit(at, p.getBbHeight(), time);
         }
         boolean upright = p.getPose() == Pose.STANDING || p.getPose() == Pose.CROUCHING;
         if (!outside || !upright) {

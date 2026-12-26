@@ -395,7 +395,7 @@ public final class VantaScreen extends Screen {
             y -= h * 1.5f;
             Draw.shadow(g, x, y, w, t, 11, Draw.alpha(p.to(), 0.7f * h));
             Draw.glass(g, x, y, w, t, 15, h * 0.6f);
-            Draw.liquid(g, x + 0.5f, y, w - 1, t - 0.5f, 14.5f, 34 + 16 * h + 10 * on, i * 7, Draw.alpha(p.from(), 0.85f), Draw.alpha(p.to(), 0.9f));
+            Draw.liquid(g, x + 0.5f, y, w - 1, t - 0.5f, 14.5f, 32 + 5 * h + 5 * on, i * 7, Draw.alpha(p.from(), 0.85f), Draw.alpha(p.to(), 0.9f));
             Draw.round(g, x + 12, y + 12, 30, 30, 10, p.from(), p.to());
             Draw.center(g, Draw.icon(p.icon()), x + 27, y + 20, 1.25f, 0xFF101014);
             Draw.text(g, Draw.title(p.name()), x + 52, y + 15, 1.05f, 0xFFFFFFFF);
