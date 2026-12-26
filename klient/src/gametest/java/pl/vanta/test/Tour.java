@@ -112,6 +112,27 @@ public class Tour implements FabricClientGameTest {
             }
             return;
         }
+        if (Boolean.getBoolean("vanta.tylkoEkran")) {
+            t.runOnClient(mc -> mc.options.guiScale().set(3));
+            try (var world = t.worldBuilder().create()) {
+                world.getClientWorld().waitForChunksRender();
+                world.getServer().runCommand("gamemode survival @p");
+                t.waitTicks(20);
+                for (int mode = 0; mode < 2; mode++) {
+                    int n = mode;
+                    t.runOnClient(mc -> {
+                        Vanta.config.features.put("hudrate", n == 0);
+                        Feature.HUD_RATE.set(10);
+                    });
+                    t.waitTicks(10);
+                    for (int i = 0; i < 6; i++) {
+                        t.waitTick();
+                        t.takeScreenshot("e" + n + "-" + i);
+                    }
+                }
+            }
+            return;
+        }
         t.waitTicks(30);
         big(t, "0-menu-glowne");
         t.setScreen(() -> new net.minecraft.client.gui.screens.options.OptionsScreen(null, net.minecraft.client.Minecraft.getInstance().options));
