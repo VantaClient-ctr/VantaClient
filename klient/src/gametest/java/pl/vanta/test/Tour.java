@@ -42,6 +42,44 @@ public class Tour implements FabricClientGameTest {
         t.takeScreenshot(name);
     }
 
+    private static void measure(ClientGameTestContext t, String name) {
+        t.waitTicks(15);
+        t.runOnClient(mc -> pl.vanta.client.Perf.reset());
+        t.waitTicks(40);
+        t.runOnClient(mc -> Vanta.LOG.info("POMIAR {}: fps={}{}", name, mc.getFps(), pl.vanta.client.Perf.report()));
+    }
+
+    /** Te same sceny za każdym razem, żeby dało się porównać wersje. */
+    private static void perf(ClientGameTestContext t) {
+        t.runOnClient(mc -> {
+            mc.options.guiScale().set(4);
+            mc.resizeDisplay();
+            Vanta.config.flavor = 0;
+            Vanta.config.numbers.clear();
+            Feature.ALL.forEach(f -> Vanta.config.features.put(f.id(), false));
+            mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+            Music.set(song());
+            Lyrics.lines = Lyrics.parse("[00:01]To jest próbny wers napisany do testu\n[00:02]A to drugi wers, trochę dłuższy, żeby sprawdzić łamanie linii w świecie gry\n[09:40]", 600000);
+            Lyrics.state = Lyrics.State.READY;
+            Music.track().duration = 600000;
+        });
+        measure(t, "wylaczone");
+        t.runOnClient(mc -> Vanta.config.features.clear());
+        measure(t, "domyslne");
+        t.runOnClient(mc -> Feature.ALL.forEach(f -> Vanta.config.features.put(f.id(), !f.id().equals("hide") && !f.id().equals("blur"))));
+        measure(t, "wszystko");
+        t.runOnClient(mc -> Vanta.config.features.clear());
+        t.setScreen(() -> new VantaScreen(null));
+        measure(t, "menu");
+        t.setScreen(() -> null);
+        t.runOnClient(mc -> {
+            mc.options.guiScale().set(3);
+            mc.resizeDisplay();
+            mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+            Lyrics.lines = List.of();
+        });
+    }
+
     @Override
     public void runTest(ClientGameTestContext t) {
         t.runOnClient(mc -> {
@@ -223,6 +261,7 @@ public class Tour implements FabricClientGameTest {
             t.getInput().releaseKey(GLFW.GLFW_KEY_Z);
             t.waitTicks(10);
             t.takeScreenshot("7b-bez-zoomu");
+            perf(t);
             t.runOnClient(mc -> mc.reloadResourcePacks());
             t.waitTicks(4);
             t.takeScreenshot("8-ladowanie");

@@ -193,6 +193,8 @@ public final class VantaScreen extends Screen {
         dt = frame == 0 ? 0.016f : Math.min(0.1f, (now - frame) / 1e9f);
         frame = now;
         super.render(g, sx, sy, pt);
+        g.flush();
+        long timer = pl.vanta.client.Perf.start();
         float k = fit(), in = out(opened, 320), grow = 0.96f + 0.04f * in;
         int mx = (int) (sx / k), my = (int) (sy / k);
         Draw.push(g);
@@ -206,6 +208,10 @@ public final class VantaScreen extends Screen {
         }
         Draw.zoom = 1;
         Draw.pop(g);
+        if (pl.vanta.client.Perf.ON) {
+            g.flush();
+        }
+        pl.vanta.client.Perf.stop("menu", timer);
     }
 
     private void scroll(float content) {

@@ -43,8 +43,12 @@ public final class Vanta implements ClientModInitializer {
         hideKey = key("hide", GLFW.GLFW_KEY_H);
         loreKey = key("lore", GLFW.GLFW_KEY_UNKNOWN);
         WorldRenderEvents.LAST.register(ctx -> {
+            long t = Perf.start();
             Visuals.draw(ctx.camera(), ctx.tickCounter().getGameTimeDeltaPartialTick(true));
+            Perf.stop("efekty", t);
+            t = Perf.start();
             LyricsWorld.draw(ctx.camera());
+            Perf.stop("tekst", t);
         });
         // Zwykły obrys bloku znika, gdy rysuje go Vanta.
         WorldRenderEvents.BLOCK_OUTLINE.register((ctx, block) -> !config.on("outline"));
@@ -81,7 +85,13 @@ public final class Vanta implements ClientModInitializer {
             Minecraft mc = Minecraft.getInstance();
             boolean own = mc.screen instanceof VantaScreen s && !s.live() || mc.screen instanceof HudEditor;
             if (!mc.options.hideGui && !mc.getDebugOverlay().showDebugScreen() && !own) {
+                g.flush();
+                long t = Perf.start();
                 Hud.render(g, false);
+                if (Perf.ON) {
+                    g.flush();
+                }
+                Perf.stop("ekran", t);
             }
         });
     }

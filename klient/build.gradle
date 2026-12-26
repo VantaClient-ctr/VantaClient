@@ -31,6 +31,7 @@ tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 // Próba zgodności z zestawem FPS z launchera: mody trafiają do folderu gry testowej.
 afterEvaluate {
     tasks.named('runClientGameTest') {
+        jvmArgs '-Dvanta.perf=true'
         doFirst {
             copy {
                 from fileTree(dir: 'zestaw', include: '*.jar')

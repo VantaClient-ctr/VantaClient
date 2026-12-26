@@ -22,14 +22,18 @@ import java.util.function.Function;
 abstract class HotbarMixin {
     @WrapOperation(method = "renderItemHotbar", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;blitSprite(Ljava/util/function/Function;Lnet/minecraft/resources/ResourceLocation;IIII)V"))
     private void vanta$bar(GuiGraphics g, Function<ResourceLocation, RenderType> type, ResourceLocation sprite, int x, int y, int w, int h, Operation<Void> old) {
+        long t = pl.vanta.client.Perf.start();
         if (!Vanta.config.on("hotbar") || !Widgets.hotbar(g, sprite.getPath(), x, y, w, h)) {
             old.call(g, type, sprite, x, y, w, h);
         }
+        pl.vanta.client.Perf.stop("pasek", t);
     }
 
     @Inject(method = "render", at = @At("HEAD"))
     private void vanta$veil(GuiGraphics g, DeltaTracker delta, CallbackInfo ci) {
+        long t = pl.vanta.client.Perf.start();
         Veil.draw(g);
+        pl.vanta.client.Perf.stop("nakladki", t);
     }
 
     @Inject(method = "displayScoreboardSidebar", at = @At("HEAD"), cancellable = true)
