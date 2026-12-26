@@ -2,6 +2,7 @@ package pl.vanta.test;
 
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.player.RemotePlayer;
@@ -38,6 +39,10 @@ public class Tour implements FabricClientGameTest {
         return s;
     }
 
+    private static void big(ClientGameTestContext t, String name) {
+        t.takeScreenshot(TestScreenshotOptions.of(name).withSize(1600, 900));
+    }
+
     @Override
     public void runTest(ClientGameTestContext t) {
         t.runOnClient(mc -> {
@@ -45,7 +50,7 @@ public class Tour implements FabricClientGameTest {
             mc.options.particles().set(net.minecraft.server.level.ParticleStatus.ALL);
         });
         t.waitTicks(30);
-        t.takeScreenshot("0-menu-glowne");
+        big(t, "0-menu-glowne");
         t.setScreen(() -> new net.minecraft.client.gui.screens.options.OptionsScreen(null, net.minecraft.client.Minecraft.getInstance().options));
         t.waitTicks(10);
         t.takeScreenshot("0-opcje");
@@ -75,14 +80,14 @@ public class Tour implements FabricClientGameTest {
             t.getInput().pressKey(GLFW.GLFW_KEY_RIGHT_SHIFT);
             t.waitForScreen(VantaScreen.class);
             t.waitTicks(15);
-            t.takeScreenshot("2-menu-hud");
+            big(t, "2-menu-hud");
             for (int i = 1; i < Feature.TABS.length; i++) {
                 int n = i;
                 t.runOnClient(mc -> ((VantaScreen) mc.screen).tab(n));
                 t.waitTicks(16);
-                t.takeScreenshot("3-menu-" + i);
+                big(t, "3-menu-" + i);
             }
-            t.runOnClient(mc -> ((VantaScreen) mc.screen).search("sniez"));
+            t.runOnClient(mc -> ((VantaScreen) mc.screen).search("snieg"));
             t.waitTicks(12);
             t.takeScreenshot("3-szukanie");
             t.runOnClient(mc -> ((VantaScreen) mc.screen).search("kolor"));
@@ -96,7 +101,7 @@ public class Tour implements FabricClientGameTest {
             for (String f : new String[] {"wings", "halo", "sky"}) {
                 t.runOnClient(mc -> ((VantaScreen) mc.screen).open(f));
                 t.waitTicks(14);
-                t.takeScreenshot("4-edytor-" + f);
+                big(t, "4-edytor-" + f);
             }
             t.runOnClient(mc -> ((VantaScreen) mc.screen).open("lyrics"));
             t.waitTicks(20);
@@ -110,7 +115,7 @@ public class Tour implements FabricClientGameTest {
             t.takeScreenshot("5-edytor");
             t.setScreen(() -> null);
             t.waitTicks(5);
-            t.takeScreenshot("5b-hud-pelny");
+            big(t, "5b-hud-pelny");
             t.runOnClient(mc -> {
                 for (String f : new String[] {"compass", "graph", "held", "stock", "clock", "session", "speed", "biome", "day", "server", "memory", "combo", "reach", "wings", "halo", "orbit"}) {
                     Vanta.config.features.put(f, false);
@@ -158,7 +163,7 @@ public class Tour implements FabricClientGameTest {
             t.runOnClient(mc -> mc.gameRenderer.getMainCamera());
             t.getInput().setCursorPos(640, 520);
             t.waitTicks(5);
-            t.takeScreenshot("6e-ekwipunek");
+            big(t, "6e-ekwipunek");
             t.setScreen(() -> null);
             t.runOnClient(mc -> {
                 Vanta.config.flavor = 0;
@@ -226,7 +231,32 @@ public class Tour implements FabricClientGameTest {
             t.waitFor(mc -> mc.getOverlay() == null, 1200);
             t.setScreen(() -> new net.minecraft.client.gui.screens.ReceivingLevelScreen(() -> false, net.minecraft.client.gui.screens.ReceivingLevelScreen.Reason.OTHER));
             t.waitTicks(8);
-            t.takeScreenshot("8-teren");
+            big(t, "8-teren");
+            t.setScreen(() -> new net.minecraft.client.gui.screens.Screen(Component.empty()) {
+                @Override
+                public void render(net.minecraft.client.gui.GuiGraphics g, int mx, int my, float pt) {
+                    pl.vanta.client.LoadingScreen.draw(g, 0.62f, 1);
+                }
+            });
+            t.waitTicks(40);
+            big(t, "8-postep");
+            // Efekty z bliska: kostki lodu, motyl, nocne niebo i świetliki.
+            t.setScreen(() -> null);
+            t.runOnClient(mc -> {
+                Vanta.config.flavor = 4;
+                for (String f : new String[] {"wings", "orbit", "feet", "air", "time"}) {
+                    Vanta.config.features.put(f, true);
+                }
+                Vanta.config.features.put("hat", false);
+                Feature.WING_STYLE.set(1);
+                Feature.ORBIT_SHAPE.set(5);
+                Feature.AIR_KIND.set(0);
+                Feature.TIME.set(22);
+                Feature.CAPE.set(3);
+                mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+            });
+            t.waitTicks(30);
+            big(t, "8b-noc");
         }
     }
 }
