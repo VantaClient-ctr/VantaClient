@@ -31,7 +31,7 @@ tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 // Próba zgodności z zestawem FPS z launchera: mody trafiają do folderu gry testowej.
 afterEvaluate {
     tasks.named('runClientGameTest') {
-        jvmArgs '-Dvanta.perf=true', '-Dvanta.tylkoPomiar=' + (project.findProperty('pomiar') ?: 'false'), '-Dvanta.tylkoEkran=' + file('tylko-ekran').exists()
+        jvmArgs '-Dvanta.perf=true', '-Dvanta.tylkoPomiar=' + (project.findProperty('pomiar') ?: 'false')
         doFirst {
             delete layout.buildDirectory.dir('run/clientGameTest/mods')
             copy {

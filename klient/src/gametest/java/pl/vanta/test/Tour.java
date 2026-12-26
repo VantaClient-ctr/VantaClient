@@ -71,11 +71,8 @@ public class Tour implements FabricClientGameTest {
         t.runOnClient(mc -> {
             Vanta.config.features.clear();
             Vanta.config.features.put("lyrics", false);
-            Vanta.config.features.put("hudrate", false);
         });
         measure(t, "ekran-wprost");
-        t.runOnClient(mc -> Vanta.config.features.put("hudrate", true));
-        measure(t, "ekran-z-pamieci");
         t.runOnClient(mc -> {
             Vanta.config.features.put("song", false);
             Vanta.config.features.put("lyrics", true);
@@ -109,27 +106,6 @@ public class Tour implements FabricClientGameTest {
                 world.getClientWorld().waitForChunksRender();
                 t.waitTicks(60);
                 perf(t);
-            }
-            return;
-        }
-        if (Boolean.getBoolean("vanta.tylkoEkran")) {
-            t.runOnClient(mc -> mc.options.guiScale().set(3));
-            try (var world = t.worldBuilder().create()) {
-                world.getClientWorld().waitForChunksRender();
-                world.getServer().runCommand("gamemode survival @p");
-                t.waitTicks(20);
-                for (int mode = 0; mode < 2; mode++) {
-                    int n = mode;
-                    t.runOnClient(mc -> {
-                        Vanta.config.features.put("hudrate", n == 0);
-                        Feature.HUD_RATE.set(10);
-                    });
-                    t.waitTicks(10);
-                    for (int i = 0; i < 6; i++) {
-                        t.waitTick();
-                        t.takeScreenshot("e" + n + "-" + i);
-                    }
-                }
             }
             return;
         }
@@ -317,6 +293,7 @@ public class Tour implements FabricClientGameTest {
             t.runOnClient(mc -> ((VantaScreen) mc.screen).tab(Feature.MUSIC));
             t.waitTicks(20);
             t.takeScreenshot("7b-odtwarzacz");
+            t.setScreen(() -> null);
             perf(t);
             t.setScreen(() -> new VantaScreen(null));
             t.runOnClient(mc -> ((VantaScreen) mc.screen).tab(Feature.SPEED));
