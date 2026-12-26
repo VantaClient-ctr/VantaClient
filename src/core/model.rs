@@ -29,6 +29,13 @@ pub struct Instance {
     /// Czy po instalacji dołożyć zestaw modów zwiększających FPS.
     #[serde(default)]
     pub fps_pack: bool,
+    /// Klient Vanty w grze: HUD, menu pod prawym Shiftem, zoom.
+    #[serde(default = "yes")]
+    pub vanta: bool,
+}
+
+fn yes() -> bool {
+    true
 }
 
 impl Instance {
@@ -41,6 +48,7 @@ impl Instance {
             ram_mb,
             play_secs: 0,
             fps_pack: false,
+            vanta: true,
         }
     }
     pub fn playtime(&self) -> String {

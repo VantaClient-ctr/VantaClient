@@ -92,7 +92,7 @@ MODS = {n: (t, d, k) for n, t, d, k in [
     ("ferrite-core", "FerriteCore", "Mniejsze zużycie pamięci", 62000000), ("entityculling", "Entity Culling", "Pomija to, czego nie widać", 57000000),
     ("immediatelyfast", "ImmediatelyFast", "Szybsze rysowanie interfejsu", 41000000), ("iris", "Iris Shaders", "Shadery zgodne z Sodium", 73000000),
     ("dynamic-fps", "Dynamic FPS", "Oszczędza kartę, gdy gra jest w tle", 19500000)]}
-for n in MODS:
+for n in [*MODS, "fabric-api"]:
     data = jar({"fabric.mod.json": json.dumps({"id": n})})
     f = put(f"cdn.modrinth.com/{n}.jar", data)
     FILES["api.modrinth.com/v2/project/" + n + "/version"] = json.dumps([{"project_id": n, "dependencies": [{"project_id": "sodium", "dependency_type": "required"}] if n == "iris" else [],

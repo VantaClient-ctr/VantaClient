@@ -2,7 +2,7 @@
 use crate::core::auth::{self, Session};
 use crate::core::install::{self, VersionEntry};
 use crate::core::model::*;
-use crate::core::{launch, mods, net, ping};
+use crate::core::{client, launch, mods, net, ping};
 use crate::gfx::Gfx;
 use crate::ui;
 use anyhow::Result;
@@ -708,6 +708,13 @@ fn game_thread(
                 std::fs::write(mark, b"")?;
             }
             Err(e) => out.send(Msg::Log(format!("[Vanta] Nie udało się dodać modów FPS: {e}"))),
+        }
+    }
+    if inst.loader == Loader::Fabric {
+        out.send(Msg::Progress("Dodaję klienta Vanty".into(), 0.99));
+        if let Err(e) = client::sync(&mods_dir, inst, cancel) {
+            // Bez klienta gra też działa, więc nie blokujemy startu.
+            out.send(Msg::Log(format!("[Vanta] Nie udało się dodać klienta: {e}")));
         }
     }
     if cancel.load(Relaxed) {

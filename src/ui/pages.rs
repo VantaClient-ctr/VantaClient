@@ -560,7 +560,7 @@ pub fn modal(app: &mut App, ctx: &egui::Context) {
     let mut keep = true;
     let t = if app.settings.animations { ease(open) } else { 1.0 };
     let size = match &m {
-        Modal::Edit { .. } => vec2(520.0, 470.0),
+        Modal::Edit { .. } => vec2(520.0, 530.0),
         Modal::Delete { .. } => vec2(440.0, 210.0),
         Modal::Login { .. } => vec2(480.0, 290.0),
     };
@@ -650,6 +650,22 @@ fn edit(app: &mut App, ui: &mut Ui, index: Option<usize>, d: &mut Instance, snap
                 label(ui, "Sodium, Lithium i inne mody, które przyspieszają grę.", body(13.5), DIM);
             });
             toggle(ui, &app.gfx, &mut d.fps_pack, "Zestaw FPS");
+        });
+        let ok = crate::core::client::supports(&d.version);
+        ui.horizontal(|ui| {
+            ui.vertical(|ui| {
+                ui.set_width(w - 60.0);
+                ui.spacing_mut().item_spacing.y = 2.0;
+                label(ui, "Klient Vanty", bold(15.0), TEXT);
+                let hint = if ok { "HUD, zoom, peleryna i menu pod prawym Shiftem." } else { "Na razie tylko dla wersji 1.21.4." };
+                label(ui, hint, body(13.5), DIM);
+            });
+            ui.add_enabled_ui(ok, |ui| {
+                let mut on = d.vanta && ok;
+                if toggle(ui, &app.gfx, &mut on, "Klient Vanty").changed() {
+                    d.vanta = on;
+                }
+            });
         });
     }
     footer(ui, |ui| {

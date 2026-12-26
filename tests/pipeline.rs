@@ -3,7 +3,7 @@
 use std::io::{BufRead, BufReader, Read};
 use std::process::{Child, Command, Stdio};
 use std::sync::atomic::AtomicBool;
-use vanta::core::{auth, install, launch, model::*, mods, ping};
+use vanta::core::{auth, client, install, launch, model::*, mods, ping};
 
 struct Kill(Child);
 impl Drop for Kill {
@@ -76,6 +76,16 @@ fn everything() {
     mods::toggle(&mods::local(&dir)[0]).unwrap();
     assert_eq!(mods::local(&dir).iter().filter(|m| !m.enabled).count(), 1);
     assert_eq!(mods::registry(&dir).len(), 7);
+
+    // Klient Vanty: dodanie z Fabric API, usunięcie po wyłączeniu i brak w innych wersjach.
+    let mut c = f.clone();
+    assert!(client::sync(&dir, &c, &no).unwrap() && dir.join("vanta-klient.jar").exists());
+    assert!(mods::registry(&dir).contains_key("fabric-api"));
+    c.vanta = false;
+    assert!(!client::sync(&dir, &c, &no).unwrap() && !dir.join("vanta-klient.jar").exists());
+    c.vanta = true;
+    c.version = "1.20.1".into();
+    assert!(!client::sync(&dir, &c, &no).unwrap());
 
     let p = ping::ping("127.0.0.1:25599").unwrap();
     assert_eq!((p.online, p.max, p.motd.as_str()), (37, 200, "Survival bez cheatów, wstęp wolny"));
