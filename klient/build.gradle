@@ -1,4 +1,4 @@
-plugins { id 'fabric-loom' version '1.10-SNAPSHOT' }
+plugins { id 'net.fabricmc.fabric-loom-remap' version '1.17-SNAPSHOT' }
 
 base { archivesName = 'vanta-klient-' + project.minecraft }
 
