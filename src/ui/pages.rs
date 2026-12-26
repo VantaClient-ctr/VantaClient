@@ -657,7 +657,7 @@ fn edit(app: &mut App, ui: &mut Ui, index: Option<usize>, d: &mut Instance, snap
                 ui.set_width(w - 60.0);
                 ui.spacing_mut().item_spacing.y = 2.0;
                 label(ui, "Klient Vanty", bold(15.0), TEXT);
-                let hint = if ok { "HUD, zoom, peleryna i menu pod prawym Shiftem." } else { "Na razie tylko dla wersji 1.21.4." };
+                let hint = if ok { "HUD, tekst piosenek i menu pod prawym Shiftem." } else { "Na razie tylko dla wersji 1.21.4." };
                 label(ui, hint, body(13.5), DIM);
             });
             ui.add_enabled_ui(ok, |ui| {

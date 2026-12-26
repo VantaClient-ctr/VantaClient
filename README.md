@@ -16,7 +16,8 @@ Wymagana jest karta graficzna z OpenGL 3.3.
 - Osobne instancje: własna wersja, RAM, światy i mody.
 - Szukanie i instalacja modów z Modrinth razem z zależnościami. „Zestaw FPS” dodaje Sodium, Lithium, FerriteCore, Entity Culling, ImmediatelyFast, ModernFix i Dynamic FPS, o ile mają wydanie dla danej wersji.
 - Lista serwerów z liczbą graczy i pingiem, dołączanie jednym kliknięciem.
-- Klient w grze dla 1.21.4 (folder `klient` w repozytorium): HUD do ułożenia myszką, menu pod prawym Shiftem, zoom pod Z, celownik, peleryna, cząsteczki i ekran ładowania.
+- Klient w grze dla 1.21.4 (folder `klient` na gałęzi `klient`): HUD do ułożenia myszką, tekst odtwarzanej piosenki w świecie gry, opis broni innego gracza, ukrywanie graczy, zoom, celownik, peleryna i cząsteczki. Menu jest pod prawym Shiftem.
+- Muzyka: launcher odczytuje z systemu, co gra (Spotify, przeglądarka, VLC), a klient wysyła tytuł i wykonawcę do otwartej bazy LRCLIB, żeby pobrać tekst. Na Linuksie potrzebny jest `playerctl`. Czcionki Caveat, Playfair Display i Oswald są na licencji OFL, ikony Phosphor na licencji MIT.
 - Konsola gry i pięć smaków napoju, które zmieniają kolor całego okna.
 
 ## Logowanie kontem Microsoft
