@@ -56,7 +56,7 @@ public final class Title extends TitleScreen {
                 Draw.shadow(g, x, y, w, h, 12 * k, Draw.alpha(tint, 0.18f + 0.3f * hover));
             }
             Draw.glass(g, x, y, w, h, r, hover * 0.7f);
-            float level = main ? h * (0.62f + 0.38f * hover) : h * 0.9f * hover;
+            float level = main ? h * (0.90f + 0.10f * hover) : h * 0.9f * hover;
             if (level > r) {
                 Draw.liquid(g, x + 0.5f, y, w - 1, h - 0.5f, r, level, y, Draw.alpha(Draw.mix(tint, 0xFFFFFFFF, 0.12f), 0.92f), Draw.alpha(Draw.mix(tint, Draw.DARK, 0.3f), 0.92f));
             }

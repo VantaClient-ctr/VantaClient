@@ -10,6 +10,7 @@ import net.minecraft.world.effect.MobEffectUtil;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import pl.vanta.client.Config;
 import pl.vanta.client.Feature;
 import pl.vanta.client.Vanta;
 import pl.vanta.client.gui.Draw;
@@ -100,7 +101,7 @@ final class Parts {
 
         @Override
         public int width() {
-            return 190;
+            return 160;
         }
 
         @Override
@@ -110,10 +111,10 @@ final class Parts {
 
         @Override
         public void draw(GuiGraphics g, boolean preview) {
-            panel(g, 0, 0, 190, 22);
+            panel(g, 0, 0, 160, 22);
             float yaw = Minecraft.getInstance().gameRenderer.getMainCamera().getYRot();
             for (int i = 0; i < 24; i++) {
-                float off = net.minecraft.util.Mth.wrapDegrees(i * 15 - yaw), x = 95 + off * 1.05f;
+                float off = net.minecraft.util.Mth.wrapDegrees(i * 15 - yaw), x = 80 + off * 0.88f;
                 float a = Math.min(1, (90 - Math.abs(off)) / 28f);
                 if (a <= 0.03f) {
                     continue;
@@ -126,7 +127,7 @@ final class Parts {
                     Draw.round(g, x - 0.5f, 11 - h / 2, 1, h, 0, Draw.alpha(0xFFA9B2BA, a));
                 }
             }
-            Draw.round(g, 94, 0, 2, 4, 1, Vanta.config.tint());
+            Draw.round(g, 79, 0, 2, 4, 1, Vanta.config.tint());
         }
     }
 
@@ -138,7 +139,7 @@ final class Parts {
         private long last;
 
         Graph() {
-            super("graph", 1, 0.3f);
+            super("graph", 0.5f, 0.14f);
         }
 
         @Override
@@ -251,17 +252,31 @@ final class Parts {
     /** Pojedyncza linia tekstu na szklanej płytce. */
     static final class Info extends HudPart {
         private final Function<Minecraft, String> source;
-        private final int stack;
 
-        Info(String id, int stack, Function<Minecraft, String> value) {
+        Info(String id, Function<Minecraft, String> value) {
             super(id, 0, 0);
-            this.stack = stack;
             this.source = value;
         }
 
+        /** Linie bez własnego miejsca układają się jedna pod drugą, bez dziur po wyłączonych. */
         @Override
-        protected int stack() {
-            return stack;
+        public Config.Place place() {
+            if (Vanta.config.places.containsKey(id)) {
+                return super.place();
+            }
+            int slot = 0;
+            for (HudPart p : Hud.PARTS) {
+                if (p == this) {
+                    break;
+                }
+                if (p instanceof Info && Vanta.config.on(p.id) && !Vanta.config.places.containsKey(p.id)) {
+                    slot++;
+                }
+            }
+            var win = Minecraft.getInstance().getWindow();
+            float w = win.getGuiScaledWidth() - 2f * Hud.MARGIN - width(), h = win.getGuiScaledHeight() - 2f * Hud.MARGIN - height();
+            int rows = Math.max(3, (int) ((h - 88) / 20));
+            return new Config.Place(Math.clamp(slot / rows * 92 / Math.max(1, w), 0, 1), Math.clamp(slot % rows * 20 / Math.max(1, h), 0, 1));
         }
 
         private Component value() {

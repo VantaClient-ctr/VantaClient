@@ -2,8 +2,13 @@ package pl.vanta.client.skin;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -71,8 +76,14 @@ public final class Veil {
         if (frame != 0 && now - frame < 200_000_000L) {
             float a = (float) Math.pow(Feature.BLUR.get(), (now - frame) / 1e9 * 60);
             // Obraz z pamięci karty jest odwrócony w pionie.
-            g.blit(net.minecraft.client.renderer.RenderType::guiTextured, LAST, 0, 0, 0, h, w, h, w, -h, w, h, Draw.alpha(0xFFFFFFFF, Mth.clamp(a, 0, 0.95f)));
-            g.flush();
+            // Rysujemy od razu, z pominięciem kolejki, żeby napisy na pewno trafiły na wierzch.
+            int c = Draw.alpha(0xFFFFFFFF, Mth.clamp(a, 0, 0.95f));
+            BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+            b.addVertex(0, 0, 0).setUv(0, 1).setColor(c);
+            b.addVertex(0, h, 0).setUv(0, 0).setColor(c);
+            b.addVertex(w, h, 0).setUv(1, 0).setColor(c);
+            b.addVertex(w, 0, 0).setUv(1, 1).setColor(c);
+            RenderType.guiTextured(LAST).draw(b.buildOrThrow());
         }
         frame = now;
         GL30.glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, main.frameBufferId);

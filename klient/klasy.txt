@@ -36,3 +36,5 @@ com.mojang.blaze3d.pipeline.TextureTarget
 com.mojang.realmsclient.RealmsMainScreen
 net.minecraft.world.level.levelgen.WorldOptions
 net.minecraft.client.renderer.ShapeRenderer
+net.minecraft.client.gui.screens.inventory.InventoryScreen
+net.minecraft.client.gui.screens.inventory.AbstractContainerScreen

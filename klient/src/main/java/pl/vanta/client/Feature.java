@@ -194,6 +194,7 @@ public record Feature(String id, String name, String about, String icon, int tab
         f("backdrop", "Tło menu", "Światło zamiast panoramy", Icon.SPARKLE, SKIN, true),
         f("buttons", "Przyciski i suwaki", "Szklane w każdym menu", Icon.CURSOR_CLICK, SKIN, true),
         f("hotbar", "Pasek przedmiotów", "Szkło i płynny wybór", Icon.RECTANGLE, SKIN, true, BAR_COLOR, BAR_SMOOTH),
+        f("dark", "Ciemny ekwipunek", "Skrzynie i plecak bez szarości", Icon.BACKPACK, SKIN, true),
         f("tooltip", "Opisy przedmiotów", "Szklane dymki", Icon.CHAT_TEXT, SKIN, true),
         f("board", "Ukryj tabelę wyników", "Ta z prawej strony", Icon.LIST_NUMBERS, SKIN, false),
         f("tint", "Własny smak", "Działa ze smakiem „Własny”", Icon.PAINT_BUCKET, SKIN, true, HUE, HUE_SAT),

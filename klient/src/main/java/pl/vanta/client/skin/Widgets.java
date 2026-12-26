@@ -29,9 +29,9 @@ public final class Widgets {
     public static void slider(GuiGraphics g, float x, float y, float w, float h, float value, float hover, boolean active, float a) {
         int tint = Vanta.config.tint();
         button(g, x, y, w, h, hover * 0.25f, active, a);
-        float knob = 6, kx = x + 1.5f + value * (w - knob - 3), r = 6;
-        Draw.round(g, x + 1, y + 1, Math.max(2 * r, kx + knob - x), h - 2, r, Draw.alpha(Draw.mix(tint, Draw.DARK, 0.25f), 0.5f * a), Draw.alpha(Draw.mix(tint, Draw.DARK, 0.45f), 0.6f * a));
-        Draw.round(g, kx, y + 2.5f, knob, h - 5, 3, Draw.alpha(0xFFFFFFFF, a), Draw.alpha(Draw.mix(tint, 0xFFFFFFFF, 0.65f - 0.4f * hover), a));
+        float knob = 3, kx = x + 1.5f + value * (w - knob - 3), r = 6;
+        Draw.round(g, x + 1, y + 1, Math.max(2 * r, kx + knob + 0.5f - x), h - 2, r, Draw.alpha(Draw.mix(tint, Draw.DARK, 0.25f), 0.5f * a), Draw.alpha(Draw.mix(tint, Draw.DARK, 0.45f), 0.6f * a));
+        Draw.round(g, kx, y + 3.5f, knob, h - 7, 1.5f, Draw.alpha(0xFFFFFFFF, a), Draw.alpha(Draw.mix(tint, 0xFFFFFFFF, 0.65f - 0.4f * hover), a));
     }
 
     public static void field(GuiGraphics g, float x, float y, float w, float h, boolean focus) {

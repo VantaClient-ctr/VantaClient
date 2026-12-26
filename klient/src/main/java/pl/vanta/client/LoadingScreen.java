@@ -33,7 +33,7 @@ public final class LoadingScreen {
         last = now;
         if (progress >= 0) {
             // Poziom dogania postęp płynnie, zamiast skakać.
-            shown += (Mth.clamp(progress, 0, 1) - shown) * (1 - (float) Math.exp(-dt * 5));
+            shown += (Mth.clamp(progress, 0, 1) - shown) * (1 - (float) Math.exp(-dt * (progress > 0.98f ? 14 : 5)));
         }
         int w = g.guiWidth(), h = g.guiHeight();
         Backdrop.draw(g, 0.5f, 0.5f, alpha);

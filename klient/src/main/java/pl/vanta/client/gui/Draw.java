@@ -128,9 +128,11 @@ public final class Draw {
     public static void liquid(GuiGraphics g, float x, float y, float w, float h, float r, float level, float phase, int top, int bottom) {
         float crest = 7, body = Math.max(r, level - crest);
         double t = System.currentTimeMillis() % 3600000 / 1000.0;
-        float shift = (float) ((t * 26 + phase * 97) % 512);
-        part(g, WAVE, x, y + h - body - crest, w, crest, shift, 0, Math.max(1, Math.round(w * 3.2f)), 64, 512, 64, top);
-        round(g, x, y + h - body, w, body, 0, r, top, bottom);
+        float shift = (float) ((t * 13 + phase * 97) % 256), s = pixels();
+        // Oba kawałki stykają się dokładnie na granicy piksela, inaczej widać między nimi kreskę.
+        float x0 = Math.round(x * s) / s, x1 = Math.round((x + w) * s) / s, edge = Math.round((y + h - body) * s) / s;
+        part(g, WAVE, x0, edge - crest, x1 - x0, crest, shift, 0, Math.max(1, Math.round(w * 1.6f)), 16, 256, 16, top);
+        round(g, x, edge, w, y + h - edge, 0, r, top, bottom);
     }
 
     /** Klatka z arkusza animacji. */

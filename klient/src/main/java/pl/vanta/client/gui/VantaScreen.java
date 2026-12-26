@@ -28,7 +28,7 @@ import java.util.Map;
 public final class VantaScreen extends Screen {
     public static final String VERSION = "0.3";
     private static final int W = 660, H = 384, RAIL = 142, CARD = 68, GAP = 8, HEAD = 62, PAD = 18;
-    private static final int SIDE = 236, SET = 96;
+    private static final int SIDE = 236, SET = 98;
 
     private final Map<String, Float> anim = new HashMap<>();
     private final long opened = System.currentTimeMillis();
@@ -384,13 +384,13 @@ public final class VantaScreen extends Screen {
     }
 
     private float setY(int i) {
-        return top() + HEAD + 2 + (i / 2) * (SET + GAP - 8);
+        return top() + HEAD + 2 + (i / 2) * (SET - 8);
     }
 
     private void presets(GuiGraphics g, int mx, int my, float fresh) {
         for (int i = 0; i < Preset.ALL.size(); i++) {
             Preset p = Preset.ALL.get(i);
-            float x = setX(i), y = setY(i) + (1 - fresh) * (10 + i * 4), w = setWidth(), t = SET - 8;
+            float x = setX(i), y = setY(i) + (1 - fresh) * (10 + i * 4), w = setWidth(), t = SET - 16;
             float h = ease("p" + i, in(mx, my, x, y, w, t)), on = ease("pa" + i, applied.equals(p.name()));
             y -= h * 1.5f;
             Draw.shadow(g, x, y, w, t, 11, Draw.alpha(p.to(), 0.7f * h));
@@ -629,7 +629,7 @@ public final class VantaScreen extends Screen {
 
     private boolean clickSets(double mx, double my) {
         for (int i = 0; i < Preset.ALL.size(); i++) {
-            if (in(mx, my, setX(i), setY(i), setWidth(), SET - 8)) {
+            if (in(mx, my, setX(i), setY(i), setWidth(), SET - 16)) {
                 Runnable before = Preset.ALL.get(i).apply();
                 undo = undo == null ? before : undo;
                 applied = Preset.ALL.get(i).name();

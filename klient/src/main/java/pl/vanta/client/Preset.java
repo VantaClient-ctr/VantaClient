@@ -9,7 +9,7 @@ import java.util.function.Consumer;
 
 /** Gotowy zestaw: co ma być włączone i z jakimi ustawieniami. */
 public record Preset(String name, String about, String icon, int from, int to, List<String> on, Map<Setting, Integer> values) {
-    private static final List<String> BASE = List.of("panel", "song", "lyrics", "zoom", "cape", "title", "loading", "backdrop", "buttons", "hotbar", "tooltip", "tint", "lore", "outline");
+    private static final List<String> BASE = List.of("panel", "song", "lyrics", "zoom", "cape", "title", "loading", "backdrop", "buttons", "hotbar", "dark", "tooltip", "tint", "lore", "outline");
 
     public static final List<Preset> ALL = List.of(
         new Preset("Domyślny", "Tak jak po zainstalowaniu", Icon.HOURGLASS_HIGH, 0xFFFF7A9C, 0xFFB31E4A, null, Map.of()),
