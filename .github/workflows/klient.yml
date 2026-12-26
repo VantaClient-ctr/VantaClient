@@ -1,0 +1,50 @@
+name: Klient w grze
+on:
+  push:
+    branches: [klient]
+    paths: ['klient/**', '.github/workflows/klient.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: klient-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  buduj:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        minecraft: ['1.21.4']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.12' }
+      - name: Wersja Fabric API
+        run: |
+          v=$(curl -fsS https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/maven-metadata.xml | grep -oP '(?<=<version>)[^<]+' | grep -F '+${{ matrix.minecraft }}' | tail -1)
+          echo "FAPI=$v" >> "$GITHUB_ENV"; echo "$v"
+      - name: Budowanie
+        working-directory: klient
+        run: |
+          mkdir -p /tmp/wyniki
+          set -o pipefail
+          gradle build -Pminecraft=${{ matrix.minecraft }} -Pfapi=$FAPI --stacktrace 2>&1 | tee /tmp/wyniki/build.log
+          cp build/libs/*.jar /tmp/wyniki/
+      - name: Próba w grze ze zrzutami ekranu
+        working-directory: klient
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri >/dev/null
+          set -o pipefail
+          xvfb-run -a -s '-screen 0 1280x720x24' gradle runClientGameTest -Pminecraft=${{ matrix.minecraft }} -Pfapi=$FAPI --stacktrace 2>&1 | tee /tmp/wyniki/gra.log
+      - name: Zapis wyników
+        if: always()
+        run: |
+          find klient -path '*screenshots*' -name '*.png' -exec cp {} /tmp/wyniki/ \;
+          cp -r klient/build/run/clientGameTest/crash-reports /tmp/wyniki/ 2>/dev/null || true
+          cd /tmp/wyniki && git init -q && git checkout -q -b wyniki-${{ matrix.minecraft }}
+          git add -A && git -c user.name=budowanie -c user.email=budowanie@users.noreply.github.com commit -qm "Wyniki ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" wyniki-${{ matrix.minecraft }}

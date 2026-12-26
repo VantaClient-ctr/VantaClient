@@ -1,0 +1,29 @@
+plugins { id 'fabric-loom' version '1.10-SNAPSHOT' }
+
+base { archivesName = 'vanta-klient-' + project.minecraft }
+
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = 'vanta-test'
+        enableGameTests = false
+        enableClientGameTests = true
+        eula = true
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${project.loader}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fapi}"
+}
+
+processResources {
+    def props = [version: project.version, minecraft: project.minecraft]
+    inputs.properties props
+    filesMatching('fabric.mod.json') { expand props }
+}
+
+java { toolchain.languageVersion = JavaLanguageVersion.of(21) }
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }

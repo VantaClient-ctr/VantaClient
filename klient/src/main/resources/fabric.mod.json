@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "vanta",
+  "version": "${version}",
+  "name": "Vanta Client",
+  "description": "HUD, menu pod prawym Shiftem, zoom, celownik, peleryna i ekran ładowania.",
+  "authors": ["VantaClient"],
+  "icon": "assets/vanta/icon.png",
+  "environment": "client",
+  "entrypoints": { "client": ["pl.vanta.client.Vanta"] },
+  "mixins": ["vanta.mixins.json"],
+  "depends": { "fabricloader": ">=0.16", "minecraft": "~${minecraft}", "fabric-api": "*" }
+}
