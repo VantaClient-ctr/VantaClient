@@ -109,7 +109,7 @@ public record Feature(String id, String name, String about, String icon, int tab
         LOW_HP = Setting.slider("low.hp", "Od ilu serc", 1, 9, 1, "", 4),
         BAR_COLOR = Setting.color("bar.color", "Kolor wyboru", 0),
         BAR_SMOOTH = Setting.toggle("bar.smooth", "Płynne przesuwanie", true),
-        HUD_RATE = Setting.slider("hud.rate", "Odświeżanie", 10, 120, 5, " na s", 40),
+        HUD_RATE = Setting.slider("hud.rate", "Odświeżanie", 10, 120, 5, " na s", 30),
         AUTO_FPS = Setting.slider("auto.fps", "Pilnuj FPS", 30, 240, 10, "", 100),
         FAR_MOBS = Setting.slider("far.mobs", "Zwierzęta i potwory", 16, 128, 4, " bl.", 56),
         FAR_ITEMS = Setting.slider("far.items", "Przedmioty na ziemi", 8, 64, 4, " bl.", 24),

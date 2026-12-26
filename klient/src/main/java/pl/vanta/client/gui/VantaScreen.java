@@ -124,6 +124,10 @@ public final class VantaScreen extends Screen {
         return query.isBlank() && tab == Feature.SPEED;
     }
 
+    private boolean player() {
+        return query.isBlank() && tab == Feature.MUSIC;
+    }
+
     /** Menu zajmuje zawsze tę samą część ekranu, niezależnie od skali interfejsu. */
     private float fit() {
         return Math.min(width * 0.90f / W, height * 0.90f / H);
@@ -150,7 +154,7 @@ public final class VantaScreen extends Screen {
     }
 
     private float bodyTop() {
-        return detail != null ? top() + 58 : top() + HEAD + (fast() ? 66 : 0);
+        return detail != null ? top() + 58 : top() + HEAD + (fast() ? 66 : player() ? 82 : 0);
     }
 
     private float bodyBottom() {
@@ -218,7 +222,7 @@ public final class VantaScreen extends Screen {
         }
         Draw.zoom = 1;
         Draw.pop(g);
-        if (pl.vanta.client.Perf.ON) {
+        if (pl.vanta.client.Perf.EXACT) {
             g.flush();
         }
         pl.vanta.client.Perf.stop("menu", timer);
@@ -256,7 +260,7 @@ public final class VantaScreen extends Screen {
         boolean found = !query.isBlank();
         List<Feature> cards = cards();
         float fresh = out(changed, 260);
-        String about = found ? (cards.isEmpty() ? "Spróbuj innego słowa" : "Znalezione: " + cards.size()) : tab == Feature.MUSIC ? song() : Feature.TAB_ABOUT[tab];
+        String about = found ? (cards.isEmpty() ? "Spróbuj innego słowa" : "Znalezione: " + cards.size()) : Feature.TAB_ABOUT[tab];
         Draw.text(g, Draw.title(found ? "Szukaj" : Feature.TABS[tab]), cx + (1 - fresh) * -8, y + 18, 1.45f, Draw.alpha(Draw.TEXT, 0.2f + 0.8f * fresh));
         Draw.text(g, Draw.ui(about), cx, y + 37, 0.9f, Draw.SOFT);
         flavors(g, mx, my, right, y);
@@ -268,6 +272,8 @@ public final class VantaScreen extends Screen {
         }
         if (fast()) {
             speed(g, mx, my, tint);
+        } else if (player()) {
+            playing(g, tint);
         }
         float content = (cards.size() + 2) / 3 * (CARD + GAP) - GAP + 4;
         scroll(content);
@@ -406,6 +412,56 @@ public final class VantaScreen extends Screen {
         }
         if (!query.isEmpty()) {
             Draw.center(g, Draw.icon(Icon.X), x + 129, fy + 7, 0.8f, Draw.SOFT);
+        }
+    }
+
+    /** Duży odtwarzacz: okładka, postęp i śpiewany właśnie wers. */
+    private void playing(GuiGraphics g, int tint) {
+        float x = inner(), y = top() + HEAD + 2, w = W - RAIL - 2 * PAD, h = 72;
+        Music.Track t = Music.track();
+        Draw.glass(g, x, y, w, h, 14, 0);
+        if (t == null) {
+            Draw.round(g, x + 10, y + 10, 52, 52, 10, 0x24FFFFFF, 0x10FFFFFF);
+            Draw.center(g, Draw.icon(Icon.MUSIC_NOTES), x + 36, y + 27, 1.9f, Draw.DIM);
+            Draw.text(g, Draw.ui("Cicho tu"), x + 74, y + 21, 1.25f, Draw.TEXT);
+            Draw.text(g, Draw.ui("Włącz piosenkę na Spotify albo w przeglądarce, a pojawi się tutaj."), x + 74, y + 40, 0.92f, Draw.SOFT);
+            return;
+        }
+        float all = Math.max(1, t.duration), part = Mth.clamp(Music.position() / all, 0, 1);
+        // Napój w tle płynie do miejsca, w którym jest piosenka.
+        Draw.liquid(g, x + 0.5f, y, w - 1, h - 0.5f, 13.5f, t.playing ? 20 : 15, 5, Draw.alpha(tint, 0.28f), Draw.alpha(Draw.mix(tint, Draw.DARK, 0.45f), 0.38f));
+        if (Music.hasCover()) {
+            Draw.shadow(g, x + 10, y + 10, 52, 52, 8, 0x90000000);
+            Draw.picture(g, Music.COVER, x + 10, y + 10, 52, 128, 0, 1, 0xFFFFFFFF);
+        } else {
+            Draw.round(g, x + 10, y + 10, 52, 52, 10, Draw.mix(tint, 0xFFFFFFFF, 0.2f), Draw.mix(tint, Draw.DARK, 0.4f));
+            Draw.center(g, Draw.icon(Icon.MUSIC_NOTES), x + 36, y + 27, 1.9f, 0xFF14060B);
+        }
+        float half = 170;
+        Draw.text(g, Draw.fit(t.title, half / 1.25f), x + 74, y + 13, 1.25f, 0xFFFFFFFF);
+        Draw.text(g, Draw.fit(t.artist, half / 0.95f), x + 74, y + 29, 0.95f, Draw.SOFT);
+        Draw.round(g, x + 74, y + 49, half, 4, 2, 0x30FFFFFF);
+        Draw.round(g, x + 74, y + 49, Math.max(4, half * part), 4, 2, Draw.mix(tint, 0xFFFFFFFF, 0.35f), tint);
+        long now = Music.position() / 1000, end = t.duration / 1000;
+        Draw.text(g, Draw.ui(String.format("%d:%02d", now / 60, now % 60)), x + 74, y + 57, 0.8f, Draw.SOFT);
+        Component e = Draw.ui(t.playing ? String.format("%d:%02d", end / 60, end % 60) : "Pauza");
+        Draw.text(g, e, x + 74 + half - Draw.width(e) * 0.8f, y + 57, 0.8f, Draw.SOFT);
+
+        int at = Lyrics.at(Lyrics.lines, Music.position());
+        float cx = x + 74 + half + (w - 74 - half) / 2, room = w - 74 - half - 24;
+        for (int i = -1; i <= 1; i++) {
+            int n = at + i;
+            if (at < 0 || n < 0 || n >= Lyrics.lines.size()) {
+                continue;
+            }
+            StringBuilder b = new StringBuilder();
+            Lyrics.lines.get(n).words().forEach(word -> b.append(word.text()).append(' '));
+            float size = i == 0 ? 1.05f : 0.82f;
+            Component c = Draw.fit(b.toString().strip(), room / size);
+            Draw.center(g, c, cx, y + 31 + i * 17, size, i == 0 ? 0xFFFFFFFF : 0xFF98A2AB);
+        }
+        if (at < 0) {
+            Draw.center(g, Draw.ui(song()), cx, y + 31, 0.92f, Draw.SOFT);
         }
     }
 

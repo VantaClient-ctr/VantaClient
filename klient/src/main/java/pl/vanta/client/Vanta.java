@@ -66,6 +66,7 @@ public final class Vanta implements ClientModInitializer {
             Fight.tick(mc);
             Veil.tick(mc);
             Quality.tick(mc);
+            Perf.tick(mc);
             Hotkeys.tick(mc);
             Points.tick(mc);
             while (pointKey.consumeClick()) {
@@ -103,7 +104,7 @@ public final class Vanta implements ClientModInitializer {
                 g.flush();
                 long t = Perf.start();
                 Hud.render(g, false);
-                if (Perf.ON) {
+                if (Perf.EXACT) {
                     g.flush();
                 }
                 Perf.stop("ekran", t);

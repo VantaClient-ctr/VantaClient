@@ -286,6 +286,16 @@ public class Tour implements FabricClientGameTest {
             t.getInput().releaseKey(GLFW.GLFW_KEY_Z);
             t.waitTicks(10);
             t.takeScreenshot("7b-bez-zoomu");
+            t.runOnClient(mc -> {
+                Music.set(song());
+                Lyrics.lines = Lyrics.parse("[00:00]Pierwszy próbny wers\n[00:02]Drugi wers do testu wyglądu\n[00:30]A to już ostatni\n[00:58]", 60000);
+                Lyrics.state = Lyrics.State.READY;
+                Music.track().position = 21000;
+            });
+            t.setScreen(() -> new VantaScreen(null));
+            t.runOnClient(mc -> ((VantaScreen) mc.screen).tab(Feature.MUSIC));
+            t.waitTicks(20);
+            t.takeScreenshot("7b-odtwarzacz");
             perf(t);
             t.setScreen(() -> new VantaScreen(null));
             t.runOnClient(mc -> ((VantaScreen) mc.screen).tab(Feature.SPEED));

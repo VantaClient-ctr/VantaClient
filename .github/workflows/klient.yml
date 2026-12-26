@@ -50,7 +50,7 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri >/dev/null
           set -o pipefail
           mkdir -p zestaw
-          for m in sodium lithium ferrite-core entityculling immediatelyfast modernfix dynamic-fps badoptimizations moreculling cloth-config scalablelux; do
+          for m in sodium lithium ferrite-core entityculling immediatelyfast modernfix dynamic-fps; do
             u=$(curl -fsSG "https://api.modrinth.com/v2/project/$m/version" --data-urlencode 'loaders=["fabric"]' --data-urlencode 'game_versions=["${{ matrix.minecraft }}"]' | jq -r '.[0].files[0].url // empty')
             if [ -n "$u" ]; then curl -fsSL "$u" -o "zestaw/$m.jar"; echo "$m: $u"; else echo "$m: brak wydania"; fi
           done | tee /tmp/wyniki/zestaw.log
