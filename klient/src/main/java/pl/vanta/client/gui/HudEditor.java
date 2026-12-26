@@ -49,8 +49,8 @@ public final class HudEditor extends Screen {
         Hud.render(g, true);
         Component info = Draw.ui("Przeciągnij element. Kółko zmienia rozmiar, prawy przycisk przywraca miejsce.");
         float w = Draw.width(info) * 0.9f + 24;
-        Draw.glass(g, (width - w) / 2, 8, w, 22, 11, 0);
-        Draw.center(g, info, width / 2f, 15, 0.9f, Draw.TEXT);
+        Draw.glass(g, (width - w) / 2, height * 0.32f, w, 22, 11, 0);
+        Draw.center(g, info, width / 2f, height * 0.32f + 7, 0.9f, Draw.TEXT);
     }
 
     @Override

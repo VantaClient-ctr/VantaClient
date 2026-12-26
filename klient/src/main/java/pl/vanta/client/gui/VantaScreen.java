@@ -215,13 +215,14 @@ public final class VantaScreen extends Screen {
         double t = System.currentTimeMillis() % 1000000 / 1000.0;
         for (int layer = 0; layer < 2; layer++) {
             int c = Draw.alpha(Draw.mix(tint, Draw.DARK, layer == 0 ? 0.55f : 0.2f), layer == 0 ? 0.5f : 0.75f);
-            for (int i = 0; i < RAIL - 1; i += 2) {
+            for (float i = 0; i < RAIL - 1; i += i < 17 ? 0.5f : 2) {
+                float wide = i < 17 ? 0.5f : 2;
                 // Dół ma zaokrąglony róg, więc skrajne kolumny kończą się wyżej.
-                double cut = i < 17 ? 17 - Math.sqrt(17 * 17 - (17 - i) * (17 - i)) : 0;
+                double cut = i < 17 ? 17 - Math.sqrt(17 * 17 - (16.75 - i) * (16.75 - i)) : 0;
                 double wave = 30 - layer * 7 + 3.2 * Math.sin(i * 0.06 + t * (1.1 + layer * 0.5) + layer * 2) + 1.6 * Math.sin(i * 0.13 - t * 1.6);
                 float top = (float) (y + H - 1 - wave), bottom = (float) (y + H - 1 - cut);
                 if (bottom > top) {
-                    Draw.column(g, x + 1 + i, top, 2, bottom, c);
+                    Draw.column(g, x + 1 + i, top, wide, bottom, c);
                 }
             }
         }
@@ -281,6 +282,7 @@ public final class VantaScreen extends Screen {
     private void detail(GuiGraphics g, int mx, int my) {
         float x = left(), y = top();
         int tint = Vanta.config.tint();
+        Draw.round(g, x, y, SIDE, H, 18, 0xF20C0D10);
         Draw.glass(g, x, y, SIDE, H, 18, 0);
         Draw.glass(g, x + 10, y + 12, 26, 26, 9, ease("back", in(mx, my, x + 10, y + 12, 26, 26)));
         Draw.center(g, Draw.icon("\uE058"), x + 23, y + 20, 1, Draw.TEXT);

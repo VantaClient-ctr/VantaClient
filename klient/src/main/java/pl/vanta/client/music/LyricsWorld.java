@@ -247,7 +247,7 @@ public final class LyricsWorld {
                 float a = time * 1.5f + i * Mth.TWO_PI / n - k * 0.05f, fade = 1 - k / 16f;
                 pose.pushPose();
                 pose.translate(Mth.cos(a) * half, Mth.sin(a) * tall, Mth.sin(a) * 10);
-                pose.scale(0.35f + 0.55f * fade, 0.35f + 0.55f * fade, 1);
+                pose.scale(0.5f + 0.9f * fade, 0.5f + 0.9f * fade, 1);
                 glyphs(pose, buffers, dot, -w / 2, -4.5f, Draw.alpha(color(i * 0.7f), alpha * fade * fade));
                 pose.popPose();
             }
@@ -259,7 +259,7 @@ public final class LyricsWorld {
         float x = -width / 2, y = -4.5f;
         if (glow > 0.01f) {
             for (int ring = 3; ring >= 1; ring--) {
-                int g = Draw.alpha(color, alpha * glow * 0.10f);
+                int g = Draw.alpha(color, alpha * glow * 0.16f);
                 for (int d = 0; d < 8; d++) {
                     float a = d * Mth.TWO_PI / 8 + ring;
                     glyphs(pose, buffers, c, x + Mth.cos(a) * ring * 0.85f, y + Mth.sin(a) * ring * 0.85f, g);
@@ -267,10 +267,10 @@ public final class LyricsWorld {
             }
         }
         if (Feature.L_OUTLINE.on()) {
-            int o = Draw.alpha(0xFF08090C, alpha * 0.55f);
+            int o = Draw.alpha(0xFF08090C, alpha * 0.26f);
             for (int d = 0; d < 8; d++) {
                 float a = d * Mth.TWO_PI / 8;
-                glyphs(pose, buffers, c, x + Mth.cos(a) * 0.55f, y + Mth.sin(a) * 0.55f, o);
+                glyphs(pose, buffers, c, x + Mth.cos(a) * 0.45f, y + Mth.sin(a) * 0.45f, o);
             }
         }
         glyphs(pose, buffers, c, x, y, Draw.alpha(color, alpha));
