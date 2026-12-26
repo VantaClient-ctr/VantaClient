@@ -31,7 +31,7 @@ import java.util.Map;
  * otwierają się z boku, żeby zmiany było od razu widać w grze.
  */
 public final class VantaScreen extends Screen {
-    public static final String VERSION = "0.4";
+    public static final String VERSION = "0.4.1";
     private static final int W = 660, H = 384, RAIL = 142, CARD = 68, GAP = 8, HEAD = 62, PAD = 18;
     private static final int SIDE = 236, SET = 98;
 

@@ -363,7 +363,7 @@ impl App {
         self.running_id = Some(inst.id.clone());
         self.cancel = Arc::default();
         let (paths, cancel, session) = (self.paths.clone(), self.cancel.clone(), self.session.clone());
-        let jvm = self.settings.jvm_args.clone();
+        let (jvm, nick) = (self.settings.jvm_args.clone(), self.settings.demo_name.clone());
         self.task(move |o| {
             let mut secs = 0;
             // Token żyje dobę, więc przed każdym startem odświeżamy konto.
@@ -380,7 +380,7 @@ impl App {
                     }
                 }
             };
-            let error = game_thread(o, &paths, &inst, session.as_ref(), server.as_deref(), &jvm, &cancel, &mut secs).err();
+            let error = game_thread(o, &paths, &inst, session.as_ref(), server.as_deref(), &jvm, &nick, &cancel, &mut secs).err();
             // Przerwanie przez użytkownika to nie błąd.
             let error = error.filter(|_| !cancel.load(Relaxed)).map(|e| format!("{e:#}"));
             o.send(Msg::Ended { id: inst.id, secs, error });
@@ -687,6 +687,7 @@ fn game_thread(
     session: Option<&Session>,
     server: Option<&str>,
     jvm: &str,
+    nick: &str,
     cancel: &AtomicBool,
     secs: &mut u64,
 ) -> Result<()> {
@@ -721,7 +722,7 @@ fn game_thread(
         anyhow::bail!("Przerwano");
     }
     out.send(Msg::Progress("Uruchamiam".into(), 1.0));
-    let args = launch::command_line(paths, inst, &game, session, server, jvm);
+    let args = launch::command_line(paths, inst, &game, session, server, jvm, nick);
     let mut child = launch::spawn(paths, inst, &game, &args)?;
     let start = Instant::now();
     out.send(Msg::Started);

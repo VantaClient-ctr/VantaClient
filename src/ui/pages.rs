@@ -536,6 +536,14 @@ pub fn settings(app: &mut App, ui: &mut Ui, area: Rect) {
                         login = text_button(ui, &app.gfx, ph::SIGN_IN, "Zaloguj przez Microsoft", true).clicked();
                     }
                 });
+                if app.session.is_none() {
+                    row(ui, "Nick w demo", "Demo jest oficjalne: jeden świat, limit czasu, bez serwerów.", |ui| {
+                        let r = field(ui, &mut s.demo_name, "Player", 220.0);
+                        s.demo_name.retain(|c| c.is_ascii_alphanumeric() || c == '_');
+                        s.demo_name.truncate(16);
+                        dirty |= r.changed();
+                    });
+                }
             });
             if dirty {
                 app.settings = s;

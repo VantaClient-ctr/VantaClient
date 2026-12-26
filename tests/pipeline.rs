@@ -14,7 +14,7 @@ impl Drop for Kill {
 
 fn run(paths: &Paths, inst: &Instance, s: Option<&auth::Session>, server: Option<&str>) -> (String, install::Installed) {
     let game = install::install(paths, inst, &AtomicBool::new(false), &|_, p| assert!((0.0..=1.0).contains(&p))).unwrap();
-    let args = launch::command_line(paths, inst, &game, s, server, "-Dmoje=1");
+    let args = launch::command_line(paths, inst, &game, s, server, "-Dmoje=1", "Milek_2");
     assert!(!args.iter().any(|a| a.contains("${")), "niewypełniona zmienna: {args:?}");
     let mut c = launch::spawn(paths, inst, &game, &args).unwrap();
     let mut out = String::new();
@@ -39,6 +39,8 @@ fn everything() {
     // Bez konta: demo, bez modów.
     let v = Instance::new("Zwykła żółć", "1.21.4", Loader::Vanilla, 1024);
     let (out, _) = run(&paths, &v, None, None);
+    assert!(out.contains("Milek_2"), "{out}");
+    assert_eq!(launch::demo_nick("zły nick"), "Player");
     assert!(out.contains("ARG=--demo") && out.contains("ARG=1.21.4") && out.contains("asm-9.6.jar"), "{out}");
     assert!(!out.contains("obcy"), "biblioteka innego systemu trafiła do gry");
 

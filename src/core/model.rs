@@ -89,6 +89,7 @@ pub struct Settings {
     pub quality: u8,
     pub minimize_on_launch: bool,
     pub jvm_args: String,
+    pub demo_name: String,
     pub selected: usize,
 }
 
@@ -100,6 +101,7 @@ impl Default for Settings {
             quality: 1,
             minimize_on_launch: true,
             jvm_args: String::new(),
+            demo_name: String::new(),
             selected: 0,
         }
     }

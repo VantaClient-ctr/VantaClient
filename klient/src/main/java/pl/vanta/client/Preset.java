@@ -11,7 +11,7 @@ import java.util.function.Consumer;
 public record Preset(String name, String about, String icon, int from, int to, List<String> on, Map<Setting, Integer> values) {
     private static final List<String> BASE = List.of("panel", "effects", "song", "lyrics", "zoom", "cape", "title", "loading", "backdrop", "buttons", "hotbar", "dark", "tooltip", "lore", "outline");
 
-    private static final List<String> KEEP = List.of("unlock", "hudrate", "auto", "far", "blocks", "dust", "still", "points", "stream", "stamp", "back", "wide", "tint");
+    private static final List<String> KEEP = List.of("unlock", "auto", "far", "blocks", "dust", "still", "points", "stream", "stamp", "back", "wide", "tint");
 
     public static final List<Preset> ALL = List.of(
         new Preset("Domyślny", "Tak jak po zainstalowaniu", Icon.HOURGLASS_HIGH, 0xFFFF7A9C, 0xFFB31E4A, null, Map.of()),

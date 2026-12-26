@@ -22,6 +22,13 @@ fn flatten(args: &[Value], f: Features) -> Vec<String> {
     out
 }
 
+/// Nick widoczny w demo. Minecraft przyjmuje od 3 do 16 liter, cyfr i podkreśleń.
+pub fn demo_nick(name: &str) -> String {
+    let n = name.trim();
+    let ok = (3..=16).contains(&n.len()) && n.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_');
+    if ok { n.to_owned() } else { "Player".to_owned() }
+}
+
 /// Bez sesji gra startuje w oficjalnym trybie demo.
 pub fn command_line(
     paths: &Paths,
@@ -30,13 +37,14 @@ pub fn command_line(
     session: Option<&Session>,
     server: Option<&str>,
     extra_jvm: &str,
+    demo_name: &str,
 ) -> Vec<String> {
     let f = Features { demo: session.is_none(), quick_server: server.is_some() };
     let sep = if cfg!(windows) { ";" } else { ":" };
     let cp = game.classpath.iter().map(|p| p.to_string_lossy()).collect::<Vec<_>>().join(sep);
     let game_dir = paths.game_dir(inst);
     let vars: Vec<(&str, String)> = vec![
-        ("auth_player_name", session.map_or("Player".into(), |s| s.name.clone())),
+        ("auth_player_name", session.map_or_else(|| demo_nick(demo_name), |s| s.name.clone())),
         ("version_name", game.version_name.clone()),
         ("game_directory", game_dir.to_string_lossy().into()),
         ("assets_root", paths.assets().to_string_lossy().into()),

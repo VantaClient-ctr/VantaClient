@@ -65,7 +65,6 @@ public final class Speed {
         o.simulationDistance().set(fast ? 5 : pretty ? 10 : 7);
         o.enableVsync().set(false);
         o.framerateLimit().set(FREE);
-        put("hudrate", true);
         put("auto", !pretty);
         put("far", !pretty);
         put("blocks", !pretty);

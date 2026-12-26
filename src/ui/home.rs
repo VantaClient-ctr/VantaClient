@@ -86,7 +86,7 @@ pub fn show(app: &mut App, ui: &mut Ui, area: Rect) {
         Run::Installing { .. } => "Szklanka napełnia się razem z postępem.",
         Run::Playing { .. } => "Miłej gry.",
         Run::Idle => match &app.session {
-            None => "Bez konta Microsoft uruchomi się oficjalne demo.",
+            None => "Bez konta Microsoft uruchomi się oficjalne demo. Nick zmienisz w ustawieniach.",
             Some(s) if s.offline => "Brak internetu. Zagrasz w świecie jednoosobowym.",
             Some(_) => "",
         },

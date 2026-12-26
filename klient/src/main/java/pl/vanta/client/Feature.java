@@ -109,7 +109,6 @@ public record Feature(String id, String name, String about, String icon, int tab
         LOW_HP = Setting.slider("low.hp", "Od ilu serc", 1, 9, 1, "", 4),
         BAR_COLOR = Setting.color("bar.color", "Kolor wyboru", 0),
         BAR_SMOOTH = Setting.toggle("bar.smooth", "Płynne przesuwanie", true),
-        HUD_RATE = Setting.slider("hud.rate", "Odświeżanie", 10, 120, 5, " na s", 30),
         AUTO_FPS = Setting.slider("auto.fps", "Pilnuj FPS", 30, 240, 10, "", 100),
         FAR_MOBS = Setting.slider("far.mobs", "Zwierzęta i potwory", 16, 128, 4, " bl.", 56),
         FAR_ITEMS = Setting.slider("far.items", "Przedmioty na ziemi", 8, 64, 4, " bl.", 24),
@@ -231,7 +230,6 @@ public record Feature(String id, String name, String about, String icon, int tab
         f("stamp", "Godzina na czacie", "Przy każdej wiadomości", Icon.CLOCK_COUNTER_CLOCKWISE, PLAYERS, false),
 
         f("unlock", "Bez blokady FPS", "Wyłącza VSync i limit klatek", Icon.LOCK_OPEN, SPEED, false),
-        f("hudrate", "Szybki ekran", "Napisy odświeżane rzadziej niż gra", Icon.MONITOR, SPEED, true, HUD_RATE),
         f("auto", "Pilnowanie FPS", "Mniej efektów, gdy gra zwalnia", Icon.GAUGE, SPEED, true, AUTO_FPS),
         f("far", "Dalekie stworzenia", "Rysuje tylko te w pobliżu", Icon.COW, SPEED, false, FAR_MOBS, FAR_ITEMS, FAR_DECOR),
         f("blocks", "Dalekie skrzynie", "Też tabliczki, głowy i banery", Icon.TREASURE_CHEST, SPEED, false, FAR_BLOCKS),

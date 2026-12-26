@@ -104,11 +104,6 @@ final class Parts {
         }
 
         @Override
-        protected boolean smooth() {
-            return true;
-        }
-
-        @Override
         public int width() {
             return 160;
         }

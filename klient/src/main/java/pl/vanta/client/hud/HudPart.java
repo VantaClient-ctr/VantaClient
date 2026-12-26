@@ -26,11 +26,6 @@ public abstract class HudPart {
         return true;
     }
 
-    /** Elementy, które muszą się ruszać w każdej klatce, nie trafiają do obrazka. */
-    protected boolean smooth() {
-        return false;
-    }
-
     public Config.Place place() {
         Config.Place p = Vanta.config.places.get(id);
         return p != null ? p : new Config.Place(defaultX, defaultY);
