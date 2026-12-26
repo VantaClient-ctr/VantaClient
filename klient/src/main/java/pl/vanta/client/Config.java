@@ -7,6 +7,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /** Ustawienia zapisywane w config/vanta.json. */
@@ -27,15 +28,29 @@ public final class Config {
         }
     }
 
+    public static final class Point {
+        public String name = "", dimension = "";
+        public int x, y, z, color;
+    }
+
     public int flavor = 0;
     public Map<String, Boolean> features = new HashMap<>();
     public Map<String, Place> places = new HashMap<>();
     public Map<String, Float> numbers = new HashMap<>();
     public Map<String, String> texts = new HashMap<>();
+    /** Klawisze przypisane do funkcji, numery z GLFW. */
+    public Map<String, Integer> keys = new HashMap<>();
+    /** Punkty na mapie, osobno dla każdego świata i serwera. */
+    public Map<String, List<Point>> points = new HashMap<>();
+    /** Która wersja ustawień wydajności była już zastosowana. */
+    public int tuned = 0;
 
     public boolean on(String id) {
         if (id.equals("tint")) {
             return flavor == Flavor.CUSTOM;
+        }
+        if (id.equals("unlock")) {
+            return Speed.unlocked();
         }
         Boolean v = features.get(id);
         return v != null ? v : Feature.of(id).start();
@@ -44,6 +59,8 @@ public final class Config {
     public void toggle(String id) {
         if (id.equals("tint")) {
             flavor = on(id) ? 0 : Flavor.CUSTOM;
+        } else if (id.equals("unlock")) {
+            Speed.unlock(!on(id));
         } else {
             features.put(id, !on(id));
         }
@@ -58,7 +75,7 @@ public final class Config {
         try {
             if (Files.exists(FILE)) {
                 Config c = GSON.fromJson(Files.readString(FILE), Config.class);
-                if (c != null && c.features != null && c.places != null && c.numbers != null && c.texts != null) {
+                if (c != null && c.features != null && c.places != null && c.numbers != null && c.texts != null && c.keys != null && c.points != null) {
                     return c;
                 }
             }

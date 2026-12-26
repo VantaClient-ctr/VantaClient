@@ -1,6 +1,5 @@
 package pl.vanta.client.fx;
 
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
@@ -16,13 +15,14 @@ final class Sparks {
     static final RandomSource RANDOM = RandomSource.create();
 
     private static final class One {
-        ResourceLocation tex;
+        Fx.Look tex;
         double x, y, z, ox, oy, oz, vx, vy, vz;
         float gravity, drag, size, spin, turn;
         int age, life, color;
         double floor;
     }
 
+    private static final Comparator<One> FAR_FIRST = Comparator.comparingDouble(o -> -Fx.cam.distanceToSqr(o.x, o.y, o.z));
     private static final List<One> ALL = new ArrayList<>();
 
     private Sparks() {}
@@ -32,7 +32,8 @@ final class Sparks {
     }
 
     static void add(int shape, double x, double y, double z, double vx, double vy, double vz, float gravity, float size, int life, int color, double floor) {
-        if (ALL.size() >= MAX) {
+        // Gdy gra zwalnia, iskier jest po prostu mniej.
+        if (ALL.size() >= MAX * Quality.level() || Quality.level() < 1 && RANDOM.nextFloat() > Quality.level()) {
             return;
         }
         One o = new One();
@@ -92,7 +93,7 @@ final class Sparks {
     }
 
     static void draw(float pt) {
-        ALL.sort(Comparator.comparingDouble(o -> -Fx.cam.distanceToSqr(o.x, o.y, o.z)));
+        ALL.sort(FAR_FIRST);
         for (One o : ALL) {
             float t = (o.age + pt) / o.life, grow = Math.min(1, t * 8), fade = Mth.clamp((1 - t) * 2.2f, 0, 1);
             Fx.sprite(o.tex, Mth.lerp(pt, o.ox, o.x), Mth.lerp(pt, o.oy, o.y), Mth.lerp(pt, o.oz, o.z), o.size * grow * (0.5f + 0.5f * fade), o.spin + o.turn * pt, Draw.alpha(o.color, fade));

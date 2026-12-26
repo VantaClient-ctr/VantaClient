@@ -26,7 +26,7 @@ import java.util.Map;
  * otwierają się z boku, żeby zmiany było od razu widać w grze.
  */
 public final class VantaScreen extends Screen {
-    public static final String VERSION = "0.3";
+    public static final String VERSION = "0.4";
     private static final int W = 660, H = 384, RAIL = 142, CARD = 68, GAP = 8, HEAD = 62, PAD = 18;
     private static final int SIDE = 236, SET = 98;
 
@@ -311,16 +311,16 @@ public final class VantaScreen extends Screen {
 
         lens += (tab - lens) * (1 - (float) Math.exp(-dt * 15));
         boolean pick = query.isBlank();
-        float show = ease("lens", pick), ly = y + 58 + lens * 29;
-        Draw.shadow(g, x + 10, ly, RAIL - 18, 25, 9, Draw.alpha(tint, 0.4f * show));
-        Draw.round(g, x + 10, ly, RAIL - 18, 25, 9, Draw.alpha(Draw.mix(tint, 0xFFFFFFFF, 0.14f), show), Draw.alpha(Draw.mix(tint, Draw.DARK, 0.14f), show));
+        float show = ease("lens", pick), ly = y + 58 + lens * 26;
+        Draw.shadow(g, x + 10, ly, RAIL - 18, 23, 9, Draw.alpha(tint, 0.4f * show));
+        Draw.round(g, x + 10, ly, RAIL - 18, 23, 9, Draw.alpha(Draw.mix(tint, 0xFFFFFFFF, 0.14f), show), Draw.alpha(Draw.mix(tint, Draw.DARK, 0.14f), show));
         for (int i = 0; i < Feature.TABS.length; i++) {
-            float ty = y + 58 + i * 29, near = Math.max(0, 1 - Math.abs(lens - i)) * show;
-            float h = ease("r" + i, in(mx, my, x + 10, ty, RAIL - 18, 25));
-            Draw.round(g, x + 10, ty, RAIL - 18, 25, 9, Draw.alpha(0x22FFFFFF, h * (1 - near)));
+            float ty = y + 58 + i * 26, near = Math.max(0, 1 - Math.abs(lens - i)) * show;
+            float h = ease("r" + i, in(mx, my, x + 10, ty, RAIL - 18, 23));
+            Draw.round(g, x + 10, ty, RAIL - 18, 23, 9, Draw.alpha(0x22FFFFFF, h * (1 - near)));
             int c = Draw.mix(Draw.mix(Draw.SOFT, Draw.TEXT, h), 0xFF14060B, near);
-            Draw.center(g, Draw.icon(Feature.TAB_ICONS[i]), x + 25, ty + 6.5f, 1.05f, c);
-            Draw.text(g, Draw.ui(Feature.TABS[i]), x + 39 + h * 1.5f, ty + 8, 1.05f, c);
+            Draw.center(g, Draw.icon(Feature.TAB_ICONS[i]), x + 25, ty + 5.5f, 1.05f, c);
+            Draw.text(g, Draw.ui(Feature.TABS[i]), x + 39 + h * 1.5f, ty + 7, 1.05f, c);
         }
         float by = y + H - 74, h = ease("edit", in(mx, my, x + 10, by, RAIL - 18, 26));
         Draw.glass(g, x + 10, by, RAIL - 18, 26, 9, h);
@@ -592,7 +592,7 @@ public final class VantaScreen extends Screen {
                 return true;
             }
             for (int i = 0; i < Feature.TABS.length; i++) {
-                if (in(mx, my, x + 10, y + 58 + i * 29, RAIL - 18, 25)) {
+                if (in(mx, my, x + 10, y + 58 + i * 26, RAIL - 18, 23)) {
                     tab(i);
                     return true;
                 }

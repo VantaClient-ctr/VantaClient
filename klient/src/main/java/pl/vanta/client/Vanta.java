@@ -16,6 +16,7 @@ import net.minecraft.world.InteractionResult;
 import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import pl.vanta.client.fx.Quality;
 import pl.vanta.client.fx.Visuals;
 import pl.vanta.client.gui.HudEditor;
 import pl.vanta.client.gui.VantaScreen;
@@ -59,6 +60,7 @@ public final class Vanta implements ClientModInitializer {
             Music.tick(mc);
             Fight.tick(mc);
             Veil.tick(mc);
+            Quality.tick(mc);
             Lore.tick(mc);
             while (hideKey.consumeClick()) {
                 config.toggle("hide");
@@ -81,6 +83,7 @@ public final class Vanta implements ClientModInitializer {
             }
             return InteractionResult.PASS;
         });
+        net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STARTED.register(mc -> Speed.first());
         HudRenderCallback.EVENT.register((g, delta) -> {
             Minecraft mc = Minecraft.getInstance();
             boolean own = mc.screen instanceof VantaScreen s && !s.live() || mc.screen instanceof HudEditor;

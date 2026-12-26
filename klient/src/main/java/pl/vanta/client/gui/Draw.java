@@ -53,39 +53,21 @@ public final class Draw {
         float s = pixels();
         int x0 = Math.round(x * s), y0 = Math.round(y * s), x1 = Math.round((x + w) * s), y1 = Math.round((y + h) * s);
         int hh = y1 - y0, most = Math.min(x1 - x0, hh) / 2, a = Math.min(Math.round(up * s), most), b = Math.min(Math.round(down * s), most);
-        push(g);
-        scale(g, 1 / s);
-        for (int i = 0; i < a; i++) {
-            arc(g, x0, x1, y0 + i, a, i, mix(top, bottom, i / (float) hh));
-        }
-        for (int i = 0; i < b; i++) {
-            arc(g, x0, x1, y1 - 1 - i, b, i, mix(top, bottom, (hh - 1 - i) / (float) hh));
+        float k = 1 / s;
+        Shapes.begin(g);
+        if (a > 0) {
+            int c = mix(top, bottom, a / (float) hh);
+            Shapes.corners(x0, x1, y0, a, true, k, top, c);
+            Shapes.rect((x0 + a) * k, y0 * k, (x1 - a) * k, (y0 + a) * k, top, c);
         }
         if (hh > a + b) {
-            if (top == bottom) {
-                g.fill(x0, y0 + a, x1, y1 - b, top);
-            } else {
-                g.fillGradient(x0, y0 + a, x1, y1 - b, mix(top, bottom, a / (float) hh), mix(top, bottom, 1 - b / (float) hh));
-            }
+            Shapes.rect(x0 * k, (y0 + a) * k, x1 * k, (y1 - b) * k, mix(top, bottom, a / (float) hh), mix(top, bottom, 1 - b / (float) hh));
         }
-        pop(g);
-    }
-
-    private static void arc(GuiGraphics g, int x0, int x1, int y, int rad, int i, int c) {
-        double dy = rad - i - 0.5, inset = rad - Math.sqrt((double) rad * rad - dy * dy);
-        // Blisko szczytu łuku krawędź jest prawie pozioma, więc wygładzamy ją na kilku pikselach.
-        double dyIn = Math.max(0, dy - 0.5), dyOut = Math.min(rad, dy + 0.5);
-        double in = rad - Math.sqrt((double) rad * rad - dyIn * dyIn), outEdge = rad - Math.sqrt((double) rad * rad - dyOut * dyOut);
-        int from = (int) Math.floor(in), to = (int) Math.ceil(Math.max(outEdge, inset));
-        for (int p = from; p < to; p++) {
-            double dx = rad - p - 0.5, d = rad - Math.sqrt(dx * dx + dy * dy) + 0.5;
-            if (d > 0.03) {
-                int e = alpha(c, (float) Math.min(1, d));
-                g.fill(x0 + p, y, x0 + p + 1, y + 1, e);
-                g.fill(x1 - p - 1, y, x1 - p, y + 1, e);
-            }
+        if (b > 0) {
+            int c = mix(top, bottom, 1 - b / (float) hh);
+            Shapes.corners(x0, x1, y1 - b, b, false, k, c, bottom);
+            Shapes.rect((x0 + b) * k, (y1 - b) * k, (x1 - b) * k, y1 * k, c, bottom);
         }
-        g.fill(x0 + to, y, x1 - to, y + 1, c);
     }
 
     /** Ciemne szkło z jaśniejszą krawędzią u góry. */
@@ -102,15 +84,12 @@ public final class Draw {
     /** Miękki cień albo poświata za panelem. */
     public static void shadow(GuiGraphics g, float x, float y, float w, float h, float spread, int color) {
         float[] xs = {x - spread, x + spread, x + w - spread, x + w + spread}, ys = {y - spread, y + spread, y + h - spread, y + h + spread};
-        int[] t = {0, 60, 68, 128};
-        for (int i = 0; i < 3; i++) {
-            for (int j = 0; j < 3; j++) {
-                part(g, SHADOW, xs[i], ys[j], xs[i + 1] - xs[i], ys[j + 1] - ys[j], t[i], t[j], t[i + 1] - t[i], t[j + 1] - t[j], 128, 128, color);
-            }
+        if (color >>> 24 == 0) {
+            return;
         }
+        Shapes.begin(g);
+        Shapes.shadow(xs, ys, color);
     }
-
-    private static final ResourceLocation SHADOW = Vanta.id("textures/art/shadow.png"), WAVE = Vanta.id("textures/art/wave.png");
 
     /** Wycinek obrazka rozciągnięty na dowolny prostokąt. */
     public static void part(GuiGraphics g, ResourceLocation tex, float x, float y, float w, float h, float u, float v, int uw, int vh, int tw, int th, int color) {
@@ -131,7 +110,10 @@ public final class Draw {
         float shift = (float) ((t * 13 + phase * 97) % 256), s = pixels();
         // Oba kawałki stykają się dokładnie na granicy piksela, inaczej widać między nimi kreskę.
         float x0 = Math.round(x * s) / s, x1 = Math.round((x + w) * s) / s, edge = Math.round((y + h - body) * s) / s;
-        part(g, WAVE, x0, edge - crest, x1 - x0, crest, shift, 0, Math.max(1, Math.round(w * 1.6f)), 16, 256, 16, top);
+        if (top >>> 24 != 0) {
+            Shapes.begin(g);
+            Shapes.wave(x0, x1, edge - crest, edge, shift, 1.6f, top);
+        }
         round(g, x, edge, w, y + h - edge, 0, r, top, bottom);
     }
 

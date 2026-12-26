@@ -50,20 +50,50 @@ public final class Hud {
         return MARGIN + c.y * Math.max(0, screen - 2 * MARGIN - p.height() * c.scale);
     }
 
+    private static final List<float[]> AREAS = new java.util.ArrayList<>();
+
+    /** Prostokąty narysowanych elementów, z małym zapasem na poświatę. */
+    static List<float[]> areas() {
+        return AREAS;
+    }
+
     public static void render(GuiGraphics g, boolean preview) {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null) {
+        if (Minecraft.getInstance().player == null) {
             return;
         }
-        for (HudPart p : PARTS) {
-            if (!Vanta.config.on(p.id) || !p.visible(preview)) {
-                continue;
+        if (preview || !Vanta.config.on("hudrate") || !Cache.works()) {
+            for (HudPart p : PARTS) {
+                draw(g, p, preview, false);
             }
-            Draw.push(g);
-            Draw.translate(g, x(p, g.guiWidth()), y(p, g.guiHeight()));
-            Draw.scale(g, p.place().scale);
-            p.draw(g, preview);
-            Draw.pop(g);
+            return;
         }
+        Cache.draw(g, () -> {
+            AREAS.clear();
+            for (HudPart p : PARTS) {
+                if (!p.smooth()) {
+                    draw(g, p, false, true);
+                }
+            }
+        });
+        for (HudPart p : PARTS) {
+            if (p.smooth()) {
+                draw(g, p, false, false);
+            }
+        }
+    }
+
+    private static void draw(GuiGraphics g, HudPart p, boolean preview, boolean note) {
+        if (!Vanta.config.on(p.id) || !p.visible(preview)) {
+            return;
+        }
+        float x = x(p, g.guiWidth()), y = y(p, g.guiHeight()), s = p.place().scale;
+        if (note) {
+            AREAS.add(new float[] {x - 4, y - 4, x + p.width() * s + 4, y + p.height() * s + 4});
+        }
+        Draw.push(g);
+        Draw.translate(g, x, y);
+        Draw.scale(g, s);
+        p.draw(g, preview);
+        Draw.pop(g);
     }
 }

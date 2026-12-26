@@ -4,7 +4,6 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Pose;
@@ -124,10 +123,10 @@ public final class Visuals {
             Vec3 ground = ground(p, at);
             if (ground != null) {
                 float a = Mth.clamp(1 - (float) (at.y - ground.y) / 3, 0, 1);
-                Fx.flat(Fx.DISC, ground.x, ground.y + 0.02, ground.z, r, 0, Draw.alpha(FEET_COLOR.color(), 0.85f * a));
+                Fx.flat(Fx.DISC, ground.x, ground.y + 0.02, ground.z, r, Draw.alpha(FEET_COLOR.color(), 0.85f * a));
                 for (int i = 0; i < 3; i++) {
                     double b = time * 1.3 + i * Math.PI * 2 / 3;
-                    Fx.flat(Fx.SPARK, ground.x + Math.cos(b) * r * 0.93, ground.y + 0.03, ground.z + Math.sin(b) * r * 0.93, 0.22f * r, 0, Draw.alpha(Draw.mix(FEET_COLOR.color(i * 0.2f), 0xFFFFFFFF, 0.4f), a));
+                    Fx.flat(Fx.SPARK, ground.x + Math.cos(b) * r * 0.93, ground.y + 0.03, ground.z + Math.sin(b) * r * 0.93, 0.22f * r, Draw.alpha(Draw.mix(FEET_COLOR.color(i * 0.2f), 0xFFFFFFFF, 0.4f), a));
                 }
             }
         }
@@ -167,7 +166,7 @@ public final class Visuals {
         move += (speed - move) * Math.min(1, dt * 5);
         flap += dt * (1.6f + 7f * move) * WING_SPEED.get();
         boolean butterfly = WING_STYLE.index() == 1;
-        ResourceLocation tex = butterfly ? Fx.BUTTERFLY : Fx.WING;
+        Fx.Look tex = butterfly ? Fx.BUTTERFLY : Fx.WING;
         double root = butterfly ? 0.53 : 0.62, s = (butterfly ? 1.15 : 1.45) * WING_SIZE.get();
         Vec3 fwd = new Vec3(-Math.sin(body), 0, Math.cos(body)), left = new Vec3(Math.cos(body), 0, Math.sin(body));
         Vec3 up = low ? new Vec3(0, 0.88, 0).add(fwd.scale(0.47)) : new Vec3(0, 1, 0);
@@ -185,10 +184,6 @@ public final class Visuals {
 
     private static Vec3 turn(Vec3 a, Vec3 b, double t) {
         return a.scale(Math.cos(t)).add(b.scale(Math.sin(t)));
-    }
-
-    private static void disc(ResourceLocation tex, Vec3 at, Vec3 a, Vec3 b, double r, int c0, int c1, int c2, int c3) {
-        Fx.quad(tex, at.add(a.add(b).scale(-r)), at.add(a.subtract(b).scale(r)), at.add(a.add(b).scale(r)), at.add(b.subtract(a).scale(r)), c0, c1, c2, c3);
     }
 
     private static void halo(Vec3 at, Vec3 axis, Vec3 ahead, Vec3 left, double time) {
@@ -298,8 +293,8 @@ public final class Visuals {
             float t = (now - r.born) / 650f, grow = 1 - (1 - t) * (1 - t) * (1 - t), a = (1 - t) * (1 - t);
             int c = r.color.color(t * 0.3f);
             if (r.flat) {
-                Fx.flat(Fx.RING, r.at.x, r.at.y, r.at.z, r.size * (0.2f + grow), 0, Draw.alpha(c, a));
-                Fx.flat(Fx.DISC, r.at.x, r.at.y + 0.005, r.at.z, r.size * (0.1f + 0.7f * grow), 0, Draw.alpha(c, a * 0.6f));
+                Fx.flat(Fx.RING, r.at.x, r.at.y, r.at.z, r.size * (0.2f + grow), Draw.alpha(c, a));
+                Fx.flat(Fx.DISC, r.at.x, r.at.y + 0.005, r.at.z, r.size * (0.1f + 0.7f * grow), Draw.alpha(c, a * 0.6f));
             } else {
                 Fx.sprite(Fx.RING, r.at.x, r.at.y, r.at.z, r.size * (0.2f + grow), 0, Draw.alpha(c, a));
                 Fx.sprite(Fx.GLOW, r.at.x, r.at.y, r.at.z, r.size * (0.9f - 0.4f * t), 0, Draw.alpha(c, a * 0.5f));

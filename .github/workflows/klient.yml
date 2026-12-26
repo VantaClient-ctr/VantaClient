@@ -43,13 +43,14 @@ jobs:
         run: |
           j=$(find ~/.gradle klient/.gradle -name 'minecraft-*.jar' -size +10M 2>/dev/null | grep -v intermediary | grep -vi sources | head -1); echo "$j"
           [ -f klient/klasy.txt ] && javap -p -cp "$j" $(cat klient/klasy.txt) > /tmp/wyniki/api.txt 2>&1 || true
+          javap -c -p -cp "$j" net.minecraft.client.renderer.entity.ItemEntityRenderer net.minecraft.client.renderer.ItemInHandRenderer net.minecraft.client.gui.components.ChatComponent > /tmp/wyniki/kod.txt 2>&1 || true
       - name: Próba w grze ze zrzutami ekranu
         working-directory: klient
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri >/dev/null
           set -o pipefail
           mkdir -p zestaw
-          for m in sodium lithium ferrite-core entityculling immediatelyfast modernfix dynamic-fps; do
+          for m in sodium lithium ferrite-core entityculling immediatelyfast modernfix dynamic-fps badoptimizations moreculling cloth-config scalablelux; do
             u=$(curl -fsSG "https://api.modrinth.com/v2/project/$m/version" --data-urlencode 'loaders=["fabric"]' --data-urlencode 'game_versions=["${{ matrix.minecraft }}"]' | jq -r '.[0].files[0].url // empty')
             if [ -n "$u" ]; then curl -fsSL "$u" -o "zestaw/$m.jar"; echo "$m: $u"; else echo "$m: brak wydania"; fi
           done | tee /tmp/wyniki/zestaw.log

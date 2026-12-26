@@ -32,6 +32,7 @@ abstract class HotbarMixin {
     @Inject(method = "render", at = @At("HEAD"))
     private void vanta$veil(GuiGraphics g, DeltaTracker delta, CallbackInfo ci) {
         long t = pl.vanta.client.Perf.start();
+        pl.vanta.client.fx.Quality.frame();
         Veil.draw(g);
         pl.vanta.client.Perf.stop("nakladki", t);
     }

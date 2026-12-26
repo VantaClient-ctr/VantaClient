@@ -6,11 +6,11 @@ import java.util.List;
 
 /** Spis wszystkiego, co można włączyć w menu. */
 public record Feature(String id, String name, String about, String icon, int tab, boolean start, List<Setting> settings) {
-    public static final int HUD = 0, MUSIC = 1, FIGHT = 2, SELF = 3, WORLD = 4, SKIN = 5, PLAYERS = 6, SETS = 7;
-    public static final String[] TABS = {"Ekran", "Muzyka", "Walka", "Postać", "Świat", "Wygląd gry", "Gracze", "Zestawy"};
-    public static final String[] TAB_ICONS = {Icon.MONITOR, Icon.MUSIC_NOTES, Icon.SWORD, Icon.PERSON_ARMS_SPREAD, Icon.SUN_HORIZON, Icon.PALETTE, Icon.USERS_THREE, Icon.STACK};
+    public static final int HUD = 0, MUSIC = 1, FIGHT = 2, SELF = 3, WORLD = 4, SKIN = 5, PLAYERS = 6, SPEED = 7, SETS = 8;
+    public static final String[] TABS = {"Ekran", "Muzyka", "Walka", "Postać", "Świat", "Wygląd gry", "Gracze", "Wydajność", "Zestawy"};
+    public static final String[] TAB_ICONS = {Icon.MONITOR, Icon.MUSIC_NOTES, Icon.SWORD, Icon.PERSON_ARMS_SPREAD, Icon.SUN_HORIZON, Icon.PALETTE, Icon.USERS_THREE, Icon.ROCKET_LAUNCH, Icon.STACK};
     public static final String[] TAB_ABOUT = {"Informacje podczas gry", "Piosenka i jej tekst", "Celownik i efekty trafień", "Efekty na Tobie, widzisz je tylko Ty",
-        "Niebo, pogoda i światło", "Menu, przyciski i kolory", "Inni gracze i serwery", "Wszystko ustawione jednym kliknięciem"};
+        "Niebo, pogoda i światło", "Menu, przyciski i kolory", "Inni gracze i serwery", "Więcej FPS", "Wszystko ustawione jednym kliknięciem"};
 
     private static final String[] SHAPES = {"Iskry", "Gwiazdki", "Serca", "Płatki", "Śnieżynki", "Kostki lodu"};
 
@@ -109,6 +109,25 @@ public record Feature(String id, String name, String about, String icon, int tab
         LOW_HP = Setting.slider("low.hp", "Od ilu serc", 1, 9, 1, "", 4),
         BAR_COLOR = Setting.color("bar.color", "Kolor wyboru", 0),
         BAR_SMOOTH = Setting.toggle("bar.smooth", "Płynne przesuwanie", true),
+        HUD_RATE = Setting.slider("hud.rate", "Odświeżanie", 10, 120, 5, " na s", 40),
+        AUTO_FPS = Setting.slider("auto.fps", "Pilnuj FPS", 30, 240, 10, "", 100),
+        FAR_MOBS = Setting.slider("far.mobs", "Zwierzęta i potwory", 16, 128, 4, " bl.", 56),
+        FAR_ITEMS = Setting.slider("far.items", "Przedmioty na ziemi", 8, 64, 4, " bl.", 24),
+        FAR_DECOR = Setting.slider("far.decor", "Ramki, stojaki, obrazy", 8, 64, 4, " bl.", 28),
+        FAR_BLOCKS = Setting.slider("far.blocks", "Zasięg", 12, 64, 4, " bl.", 32),
+        DUST = Setting.slider("dust.keep", "Ile zostaje", 0, 1, 0.05f, "", 0.35f),
+        SOUND_KIND = Setting.choice("sound.kind", "Dźwięk", 0, "Kryształ", "Dzwonek", "Kulka doświadczenia", "Strzała", "Bas"),
+        SOUND_LOUD = Setting.slider("sound.loud", "Głośność", 0.1f, 1, 0.05f, "", 0.6f),
+        SOUND_RISE = Setting.toggle("sound.rise", "Wyżej z każdym trafieniem", true),
+        KILL_KIND = Setting.choice("kill.kind", "Efekt", 0, "Słup światła", "Wybuch", "Uciekająca dusza"),
+        KILL_COLOR = Setting.color("kill.color", "Kolor", 0),
+        SWING_STYLE = Setting.choice("swing.style", "Ruch", 0, "Zwykły", "Pchnięcie", "Obrót", "Z góry", "Tylko drgnięcie"),
+        PET_SIZE = Setting.slider("pet.size", "Wielkość", 0.4f, 2, 0.1f, "", 1),
+        PET_SIDE = Setting.choice("pet.side", "Strona", 0, "Prawa", "Lewa"),
+        WIDE = Setting.slider("wide.power", "Rozciągnięcie", 0.6f, 1.6f, 0.05f, "x", 1.2f),
+        BACK = Setting.slider("back.far", "Odległość", 1.5f, 10, 0.5f, " bl.", 4),
+        POINT_BEAM = Setting.toggle("point.beam", "Słup światła", true),
+        POINT_SIZE = Setting.slider("point.size", "Wielkość napisu", 0.5f, 2, 0.1f, "", 1),
         L_STYLE = Setting.choice("lyrics.style", "Styl", 1, "Cały wers", "Słowo po słowie", "Rozsypane"),
         L_FONT = Setting.choice("lyrics.font", "Czcionka", 1, "Onest", "Unbounded", "Caveat", "Playfair", "Oswald", "Minecraft"),
         L_COLOR = Setting.choice("lyrics.color", "Kolory", 0, "Smak Vanty", "Ogień", "Ocean", "Zorza", "Złoto", "Biały"),
@@ -159,6 +178,8 @@ public record Feature(String id, String name, String about, String icon, int tab
         f("hits", "Cząsteczki trafień", "Wylatują z celu", Icon.SPARKLE, FIGHT, true, HITS_SHAPE, HITS_COLOR, HITS_COUNT, HITS_SIZE, HITS_POWER, HITS_FALL),
         f("wave", "Fala uderzenia", "Rosnący pierścień", Icon.CIRCLES_THREE, FIGHT, true, WAVE_COLOR, WAVE_SIZE),
         f("hurt", "Kolor obrażeń", "Zamiast czerwonego", Icon.DROP, FIGHT, false, HURT_COLOR, HURT_POWER),
+        f("sound", "Dźwięk trafienia", "Zamiast zwykłego stuknięcia", Icon.BELL_RINGING, FIGHT, false, SOUND_KIND, SOUND_LOUD, SOUND_RISE),
+        f("kill", "Efekt pokonania", "Gdy cel znika", Icon.SKULL, FIGHT, false, KILL_KIND, KILL_COLOR),
         f("combo", "Combo", "Trafienia pod rząd", Icon.LIGHTNING, FIGHT, false),
         f("reach", "Odległość ciosu", "Z ostatniego trafienia", Icon.RULER, FIGHT, false),
         f("shake", "Mniej trzęsienia", "Kamera przy obrażeniach", Icon.VIBRATE, FIGHT, false, SHAKE),
@@ -174,9 +195,14 @@ public record Feature(String id, String name, String about, String icon, int tab
         f("cape", "Peleryna Vanty", "Cztery wzory", Icon.COAT_HANGER, SELF, true, CAPE),
         f("nick", "Twój nick", "Widoczny w trzeciej osobie", Icon.IDENTIFICATION_BADGE, SELF, false),
         f("arm", "Przedmiot w dłoni", "Położenie i wielkość", Icon.HAND, SELF, false, ARM_X, ARM_Y, ARM_Z, ARM_SIZE, ARM_TURN),
-        f("swing", "Machanie ręką", "Wolniejsze albo szybsze", Icon.HAND_GRABBING, SELF, false, SWING),
+        f("swing", "Machanie ręką", "Szybkość i styl ruchu", Icon.HAND_GRABBING, SELF, false, SWING_STYLE, SWING),
+        f("pet", "Szklany towarzysz", "Lata obok Ciebie", Icon.MARTINI, SELF, false, PET_SIZE, PET_SIDE),
 
         f("zoom", "Zoom", "Kółko zmienia zbliżenie", Icon.MAGNIFYING_GLASS, WORLD, true, ZOOM),
+        f("points", "Punkty na mapie", "Domy, kopalnie i miejsce śmierci", Icon.PUSH_PIN, WORLD, true, POINT_BEAM, POINT_SIZE),
+        f("back", "Kamera z tyłu", "Odległość po naciśnięciu F5", Icon.VIDEO_CAMERA, WORLD, false, BACK),
+        f("wide", "Rozciągnięty obraz", "Postacie szersze albo węższe", Icon.RESIZE, WORLD, false, WIDE),
+        f("lying", "Przedmioty na płasko", "Leżą zamiast się kręcić", Icon.SHAPES, WORLD, false),
         f("bright", "Pełna jasność", "Widać w każdej jaskini", Icon.LIGHTBULB, WORLD, false),
         f("time", "Pora dnia", "Wybierasz godzinę", Icon.MOON_STARS, WORLD, false, TIME, TIME_RUN),
         f("weather", "Pogoda", "Słońce, śnieg albo burza", Icon.CLOUD_SNOW, WORLD, false, WEATHER),
@@ -200,7 +226,17 @@ public record Feature(String id, String name, String about, String icon, int tab
         f("tint", "Własny smak", "Działa ze smakiem „Własny”", Icon.PAINT_BUCKET, SKIN, true, HUE, HUE_SAT),
 
         f("lore", "Opis broni gracza", "Statystyka z przedmiotu", Icon.SCROLL, PLAYERS, true, LORE_WORD, LORE_FULL, LORE_RANGE),
-        f("hide", "Ukryj graczy", "NPC zostają widoczne", Icon.EYE_SLASH, PLAYERS, false, NPC_WORDS));
+        f("hide", "Ukryj graczy", "NPC zostają widoczne", Icon.EYE_SLASH, PLAYERS, false, NPC_WORDS),
+        f("stream", "Tryb streamera", "Chowa współrzędne, serwer i nick", Icon.MASK_HAPPY, PLAYERS, false),
+        f("stamp", "Godzina na czacie", "Przy każdej wiadomości", Icon.CLOCK_COUNTER_CLOCKWISE, PLAYERS, false),
+
+        f("unlock", "Bez blokady FPS", "Wyłącza VSync i limit klatek", Icon.LOCK_OPEN, SPEED, false),
+        f("hudrate", "Szybki ekran", "Napisy odświeżane rzadziej niż gra", Icon.MONITOR, SPEED, true, HUD_RATE),
+        f("auto", "Pilnowanie FPS", "Mniej efektów, gdy gra zwalnia", Icon.GAUGE, SPEED, true, AUTO_FPS),
+        f("far", "Dalekie stworzenia", "Rysuje tylko te w pobliżu", Icon.COW, SPEED, false, FAR_MOBS, FAR_ITEMS, FAR_DECOR),
+        f("blocks", "Dalekie skrzynie", "Też tabliczki, głowy i banery", Icon.TREASURE_CHEST, SPEED, false, FAR_BLOCKS),
+        f("dust", "Mniej cząsteczek", "Dym, kryty i wybuchy", Icon.CLOUD_FOG, SPEED, false, DUST),
+        f("still", "Bez animacji tekstur", "Woda, lawa i ogień stoją", Icon.IMAGES, SPEED, false));
 
     private static final java.util.Map<String, Feature> BY_ID = new java.util.HashMap<>();
 

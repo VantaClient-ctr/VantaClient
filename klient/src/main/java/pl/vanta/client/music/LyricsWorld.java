@@ -13,6 +13,7 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 import pl.vanta.client.Feature;
 import pl.vanta.client.Vanta;
+import pl.vanta.client.fx.Quality;
 import pl.vanta.client.gui.Draw;
 import pl.vanta.client.gui.VantaScreen;
 
@@ -132,6 +133,14 @@ public final class LyricsWorld {
         }
     }
 
+    private static Baked baked(String text) {
+        return Baked.of(styled(text), text + '\0' + Feature.L_FONT.index(), Feature.L_WALLS.on() ? Font.DisplayMode.SEE_THROUGH : Font.DisplayMode.POLYGON_OFFSET);
+    }
+
+    private static float space() {
+        return baked(" ").width;
+    }
+
     private static Component styled(String text) {
         String font = FONTS[Feature.L_FONT.index()];
         return font == null ? Component.literal(text) : Component.literal(text).withStyle(Style.EMPTY.withFont(Vanta.id(font)));
@@ -149,9 +158,9 @@ public final class LyricsWorld {
     private static List<List<Lyrics.Word>> split(Lyrics.Line line) {
         List<List<Lyrics.Word>> rows = new ArrayList<>();
         List<Lyrics.Word> row = new ArrayList<>();
-        int w = 0, space = Draw.width(styled(" "));
+        float w = 0, space = space();
         for (Lyrics.Word word : line.words()) {
-            int ww = Draw.width(styled(word.text()));
+            float ww = baked(word.text()).width;
             if (!row.isEmpty() && w + space + ww > WRAP) {
                 rows.add(row);
                 row = new ArrayList<>();
@@ -165,22 +174,40 @@ public final class LyricsWorld {
     }
 
     private static int rows(Lyrics.Line line) {
-        return split(line).size();
+        List<Spot> l = layout(line);
+        return l.isEmpty() ? 1 : Math.round((l.getLast().y - l.getFirst().y) / ROW) + 1;
     }
 
+    private static final java.util.Map<Lyrics.Line, List<Spot>> LAYOUTS = new java.util.HashMap<>();
+    private static int layoutFont = -1;
+
     private static List<Spot> layout(Lyrics.Line line) {
+        if (layoutFont != Feature.L_FONT.index() || LAYOUTS.size() > 40) {
+            layoutFont = Feature.L_FONT.index();
+            LAYOUTS.clear();
+        }
+        return LAYOUTS.computeIfAbsent(line, LyricsWorld::place);
+    }
+
+    /** Po przeładowaniu zasobów czcionki są nowe. */
+    public static void forget() {
+        LAYOUTS.clear();
+        Baked.forget();
+    }
+
+    private static List<Spot> place(Lyrics.Line line) {
         List<List<Lyrics.Word>> rows = split(line);
         List<Spot> out = new ArrayList<>();
-        int space = Draw.width(styled(" "));
+        float space = space();
         float y = -(rows.size() - 1) * ROW / 2f;
         for (List<Lyrics.Word> row : rows) {
             float w = -space;
             for (Lyrics.Word word : row) {
-                w += Draw.width(styled(word.text())) + space;
+                w += baked(word.text()).width + space;
             }
             float x = -w / 2;
             for (Lyrics.Word word : row) {
-                float ww = Draw.width(styled(word.text()));
+                float ww = baked(word.text()).width;
                 out.add(new Spot(word, x, y, ww, (x + ww / 2) / 120));
                 x += ww + space;
             }
@@ -198,7 +225,7 @@ public final class LyricsWorld {
             pose.translate(s.x + s.width / 2, s.y - pop * 1.6f, 0);
             pose.scale(1 + pop * 0.07f, 1 + pop * 0.07f, 1);
             int c = Draw.mix(0xFFDDE3E8, color(s.mid), sung);
-            word(pose, buffers, s.word.text(), s.width, c, alpha * Mth.lerp(sung, 0.42f, 1), glow * sung);
+            word(pose, buffers, s.word.text(), c, alpha * Mth.lerp(sung, 0.42f, 1), glow * sung);
             pose.popPose();
         }
     }
@@ -224,8 +251,7 @@ public final class LyricsWorld {
             pose.mulPose(Axis.ZP.rotationDegrees((r.nextFloat() - 0.5f) * 22));
             float k = size * (1.5f - 0.5f * t);
             pose.scale(k, k, 1);
-            float width = Draw.width(styled(w.text()));
-            word(pose, buffers, w.text(), width, color(i * 0.4f), alpha * t, Feature.L_GLOW.get());
+            word(pose, buffers, w.text(), color(i * 0.4f), alpha * t, Feature.L_GLOW.get());
             pose.popPose();
         }
     }
@@ -240,48 +266,22 @@ public final class LyricsWorld {
             half = Math.max(half, Math.abs(s.x) + 14);
         }
         float tall = rows(line) * ROW / 2f + 9, time = (System.currentTimeMillis() % 1000000) / 1000f;
-        Component dot = Component.literal("•").withStyle(Style.EMPTY.withFont(Vanta.id("ui_big")));
-        float w = Draw.width(dot);
+        Baked dot = Baked.of(Component.literal("•").withStyle(Style.EMPTY.withFont(Vanta.id("ui_big"))), "\0dot",
+            Feature.L_WALLS.on() ? Font.DisplayMode.SEE_THROUGH : Font.DisplayMode.POLYGON_OFFSET);
         for (int i = 0; i < n; i++) {
             for (int k = 0; k < 16; k++) {
                 float a = time * 1.5f + i * Mth.TWO_PI / n - k * 0.05f, fade = 1 - k / 16f;
                 pose.pushPose();
                 pose.translate(Mth.cos(a) * half, Mth.sin(a) * tall, Mth.sin(a) * 10);
                 pose.scale(0.5f + 0.9f * fade, 0.5f + 0.9f * fade, 1);
-                glyphs(pose, buffers, dot, -w / 2, -4.5f, Draw.alpha(color(i * 0.7f), alpha * fade * fade));
+                dot.draw(pose, buffers, Draw.alpha(color(i * 0.7f), alpha * fade * fade), 0, 0);
                 pose.popPose();
             }
         }
     }
 
-    private static void word(PoseStack pose, MultiBufferSource buffers, String text, float width, int color, float alpha, float glow) {
-        Component c = styled(text);
-        float x = -width / 2, y = -4.5f;
-        if (glow > 0.01f) {
-            for (int ring = 3; ring >= 1; ring--) {
-                int g = Draw.alpha(color, alpha * glow * 0.16f);
-                for (int d = 0; d < 8; d++) {
-                    float a = d * Mth.TWO_PI / 8 + ring;
-                    glyphs(pose, buffers, c, x + Mth.cos(a) * ring * 0.85f, y + Mth.sin(a) * ring * 0.85f, g);
-                }
-            }
-        }
-        if (Feature.L_OUTLINE.on()) {
-            int o = Draw.alpha(0xFF08090C, alpha * 0.26f);
-            for (int d = 0; d < 8; d++) {
-                float a = d * Mth.TWO_PI / 8;
-                glyphs(pose, buffers, c, x + Mth.cos(a) * 0.45f, y + Mth.sin(a) * 0.45f, o);
-            }
-        }
-        glyphs(pose, buffers, c, x, y, Draw.alpha(color, alpha));
-    }
-
-    private static void glyphs(PoseStack pose, MultiBufferSource buffers, Component c, float x, float y, int color) {
-        if (color >>> 24 < 5) {
-            return; // Gra traktuje prawie zerową przezroczystość jak pełny kolor.
-        }
-        Font.DisplayMode mode = Feature.L_WALLS.on() ? Font.DisplayMode.SEE_THROUGH : Font.DisplayMode.POLYGON_OFFSET;
-        pose.translate(0, 0, 0.004f);
-        Minecraft.getInstance().font.drawInBatch(c, x, y, color, false, pose.last().pose(), buffers, mode, 0, 0xF000F0);
+    private static void word(PoseStack pose, MultiBufferSource buffers, String text, int color, float alpha, float glow) {
+        baked(text).draw(pose, buffers, Draw.alpha(color, alpha), glow > 0.01f && Quality.level() > 0.5f ? Draw.alpha(color, alpha * glow * 0.24f) : 0,
+            Feature.L_OUTLINE.on() ? Draw.alpha(0xFF08090C, alpha * 0.26f) : 0);
     }
 }

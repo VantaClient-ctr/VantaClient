@@ -26,6 +26,16 @@ public final class Art {
         }
     }
 
+    public static DynamicTexture smooth(NativeImage image) {
+        return new Smooth(image, false);
+    }
+
+    public static NativeImage read(String name) throws java.io.IOException {
+        try (InputStream in = Art.class.getResourceAsStream("/assets/vanta/textures/" + name + ".png")) {
+            return NativeImage.read(in);
+        }
+    }
+
     private record Loaded(ResourceLocation id, int tint) {}
 
     private static final Map<String, Loaded> ALL = new HashMap<>();
@@ -58,8 +68,8 @@ public final class Art {
 
     private static ResourceLocation load(String name, int tint) {
         ResourceLocation id = Vanta.id("dyn/" + name);
-        try (InputStream in = Art.class.getResourceAsStream("/assets/vanta/textures/" + name + ".png")) {
-            NativeImage image = NativeImage.read(in);
+        try {
+            NativeImage image = read(name);
             if (tint != BASE) {
                 paint(image, tint);
             }

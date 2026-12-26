@@ -17,6 +17,7 @@ abstract class LoadingMixin {
 
     @Inject(method = "render", at = @At("TAIL"))
     private void vanta$draw(GuiGraphics g, int mx, int my, float pt, CallbackInfo ci) {
+        pl.vanta.client.music.LyricsWorld.forget();
         long now = Util.getMillis();
         float out = fadeOutStart > -1 ? (now - fadeOutStart) / 1000f - 1 : 0;
         LoadingScreen.draw(g, currentProgress, 1 - Math.max(0, out));

@@ -13,6 +13,7 @@ import net.minecraft.world.item.Items;
 import pl.vanta.client.Config;
 import pl.vanta.client.Feature;
 import pl.vanta.client.Vanta;
+import pl.vanta.client.fx.Quality;
 import pl.vanta.client.gui.Draw;
 import pl.vanta.client.music.Music;
 import pl.vanta.client.play.Lore;
@@ -100,6 +101,11 @@ final class Parts {
         }
 
         @Override
+        protected boolean smooth() {
+            return true;
+        }
+
+        @Override
         public int width() {
             return 160;
         }
@@ -134,9 +140,6 @@ final class Parts {
     /** Ostatnie klatki jako słupki. Wysoki słupek to długa klatka, czyli ścięcie. */
     static final class Graph extends HudPart {
         private static final int N = 80;
-        private final float[] ms = new float[N];
-        private int at;
-        private long last;
 
         Graph() {
             super("graph", 0.5f, 0.14f);
@@ -154,12 +157,9 @@ final class Parts {
 
         @Override
         public void draw(GuiGraphics g, boolean preview) {
-            long now = System.nanoTime();
-            ms[at = (at + 1) % N] = last == 0 ? 0 : (now - last) / 1e6f;
-            last = now;
             panel(g, 0, 0, width(), 34);
             for (int i = 0; i < N; i++) {
-                float v = ms[(at + 1 + i) % N], h = Math.clamp(v / 50 * 24, 1, 24);
+                float v = Quality.time(N - 1 - i), h = Math.clamp(v / 50 * 24, 1, 24);
                 int c = v < 17.5f ? 0xFF5CF27A : v < 34 ? 0xFFFFC45C : 0xFFFF5C5C;
                 Draw.round(g, 6 + i, 29 - h, 1, h, 0, c);
             }
