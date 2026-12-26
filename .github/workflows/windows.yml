@@ -1,0 +1,18 @@
+name: Launcher na Windows
+on:
+  push:
+    branches: [klient]
+    paths: ['src/**', 'Cargo.*', '.github/workflows/windows.yml']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with: { path: "~/.cargo/registry\ntarget", key: "win-${{ hashFiles('Cargo.lock') }}" }
+      - run: cargo test --lib
+      - name: Odczyt piosenki z Windowsa
+        run: cargo test --lib music -- --ignored --nocapture

@@ -2,7 +2,7 @@
 use crate::core::auth::{self, Session};
 use crate::core::install::{self, VersionEntry};
 use crate::core::model::*;
-use crate::core::{client, launch, mods, net, ping};
+use crate::core::{client, launch, mods, music, net, ping};
 use crate::gfx::Gfx;
 use crate::ui;
 use anyhow::Result;
@@ -725,6 +725,9 @@ fn game_thread(
     let mut child = launch::spawn(paths, inst, &game, &args)?;
     let start = Instant::now();
     out.send(Msg::Started);
+    // Klient w grze czyta z tego pliku, jaka piosenka teraz gra.
+    let playing = Arc::new(AtomicBool::new(true));
+    let music = inst.vanta.then(|| music::watch(paths.game_dir(inst).join("config"), playing.clone()));
     // Token konta nigdy nie trafia do konsoli.
     let token = session.map(|s| s.token.clone()).unwrap_or_default();
     let pipes: [Option<Box<dyn Read + Send>>; 2] =
@@ -758,6 +761,10 @@ fn game_thread(
         std::thread::sleep(Duration::from_millis(150));
     };
     *secs = start.elapsed().as_secs();
+    playing.store(false, Relaxed);
+    if let Some(m) = music {
+        let _ = m.join();
+    }
     for r in readers {
         let _ = r.join();
     }
