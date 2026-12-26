@@ -34,8 +34,11 @@ public final class Config {
     public Map<String, Boolean> features = new HashMap<>();
     public Map<String, Place> places = new HashMap<>();
 
+    /** Te funkcje zaczynają wyłączone. */
+    private static final java.util.Set<String> OFF = java.util.Set.of("crosshair", "trail");
+
     public boolean on(String id) {
-        return features.getOrDefault(id, !id.equals("crosshair"));
+        return features.getOrDefault(id, !OFF.contains(id));
     }
 
     public void toggle(String id) {

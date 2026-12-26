@@ -86,7 +86,7 @@ public final class HudEditor extends Screen {
         if (held == null) {
             return false;
         }
-        Config.Place c = held.place();
+        Config.Place c = held.edit();
         c.x = free(mx - grabX, held.width() * c.scale, width);
         c.y = free(my - grabY, held.height() * c.scale, height);
         return true;
@@ -102,7 +102,7 @@ public final class HudEditor extends Screen {
     public boolean mouseScrolled(double mx, double my, double dx, double dy) {
         HudPart p = at(mx, my);
         if (p != null) {
-            p.place().scale = Mth.clamp(Math.round((p.place().scale + dy * 0.1) * 10) / 10f, 0.5f, 2.5f);
+            p.edit().scale = Mth.clamp(Math.round((p.place().scale + dy * 0.1) * 10) / 10f, 0.5f, 2.5f);
         }
         return true;
     }

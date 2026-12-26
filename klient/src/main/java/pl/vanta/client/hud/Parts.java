@@ -39,10 +39,17 @@ final class Parts {
     /** Pojedyncza linia tekstu na szklanej płytce. */
     static final class Info extends HudPart {
         private final Function<Minecraft, String> value;
+        private final int stack;
 
-        Info(String id, String name, String about, float x, float y, Function<Minecraft, String> value) {
-            super(id, name, about, x, y);
+        Info(String id, String name, String about, int stack, Function<Minecraft, String> value) {
+            super(id, name, about, 0, 0);
+            this.stack = stack;
             this.value = value;
+        }
+
+        @Override
+        protected int stack() {
+            return stack;
         }
 
         private Component text() {

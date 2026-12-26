@@ -5,9 +5,11 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.InteractionResult;
 import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -28,14 +30,21 @@ public final class Vanta implements ClientModInitializer {
     public void onInitializeClient() {
         config = Config.load();
         menuKey = key("menu", GLFW.GLFW_KEY_RIGHT_SHIFT);
-        zoomKey = key("zoom", GLFW.GLFW_KEY_C);
+        zoomKey = key("zoom", GLFW.GLFW_KEY_Z);
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             Zoom.tick(mc);
+            Visuals.tick(mc);
             while (menuKey.consumeClick()) {
                 if (mc.screen == null) {
                     mc.setScreen(new VantaScreen());
                 }
             }
+        });
+        AttackEntityCallback.EVENT.register((player, level, hand, target, hit) -> {
+            if (level.isClientSide) {
+                Visuals.hit(target);
+            }
+            return InteractionResult.PASS;
         });
         HudRenderCallback.EVENT.register((g, delta) -> {
             Minecraft mc = Minecraft.getInstance();

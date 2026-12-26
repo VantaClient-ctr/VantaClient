@@ -17,6 +17,11 @@ public abstract class HudPart {
         this.defaultY = y;
     }
 
+    /** Domyślne odsunięcie od góry w pikselach interfejsu. */
+    protected int stack() {
+        return 0;
+    }
+
     public abstract int width();
 
     public abstract int height();
@@ -29,6 +34,16 @@ public abstract class HudPart {
     }
 
     public Config.Place place() {
-        return Vanta.config.places.computeIfAbsent(id, k -> new Config.Place(defaultX, defaultY));
+        Config.Place p = Vanta.config.places.get(id);
+        if (p != null) {
+            return p;
+        }
+        float room = net.minecraft.client.Minecraft.getInstance().getWindow().getGuiScaledHeight() - 2f * Hud.MARGIN - height();
+        return new Config.Place(defaultX, stack() > 0 && room > 0 ? Math.min(1, stack() / room) : defaultY);
+    }
+
+    /** Miejsce do zmiany w edytorze, zapisywane w ustawieniach. */
+    public Config.Place edit() {
+        return Vanta.config.places.computeIfAbsent(id, k -> place());
     }
 }

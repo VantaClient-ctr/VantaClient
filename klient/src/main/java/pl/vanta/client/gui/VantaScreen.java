@@ -39,10 +39,13 @@ public final class VantaScreen extends Screen {
         switch (tab) {
             case 0 -> Hud.PARTS.forEach(p -> out.add(new Card(p.id, p.name, p.about)));
             case 1 -> {
-                out.add(new Card("zoom", "Zoom", "Trzymaj C, kółkiem zmieniasz zbliżenie"));
+                out.add(new Card("zoom", "Zoom", "Trzymaj " + Vanta.zoomKey.getTranslatedKeyMessage().getString() + ", kółkiem zmieniasz zbliżenie"));
                 out.add(new Card("crosshair", "Własny celownik", "Krzyżyk w kolorze Twojego smaku"));
             }
             default -> {
+                out.add(new Card("hits", "Cząsteczki uderzeń", "Kolorowy pył przy trafieniu"));
+                out.add(new Card("trail", "Smuga za graczem", "Widoczna w widoku z tyłu"));
+                out.add(new Card("outline", "Kolor obrysu bloku", "Blok, na który patrzysz"));
                 out.add(new Card("cape", "Peleryna Vanty", "Widzisz ją tylko Ty"));
                 out.add(new Card("loading", "Ekran ładowania", "Logo napełnia się podczas ładowania"));
             }
@@ -50,12 +53,17 @@ public final class VantaScreen extends Screen {
         return out;
     }
 
+    /** W małym oknie całe menu się zmniejsza, zamiast wychodzić poza ekran. */
+    private float fit() {
+        return Math.min(1, Math.min((width - 12f) / W, (height - 12f) / H));
+    }
+
     private float left() {
-        return (width - W) / 2f;
+        return (width / fit() - W) / 2f;
     }
 
     private float top() {
-        return Math.max(4, (height - H) / 2f);
+        return (height / fit() - H) / 2f;
     }
 
     private float cardWidth() {
@@ -95,12 +103,15 @@ public final class VantaScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics g, int mx, int my, float pt) {
-        super.render(g, mx, my, pt);
+    public void render(GuiGraphics g, int sx, int sy, float pt) {
+        super.render(g, sx, sy, pt);
+        float k = fit();
+        int mx = (int) (sx / k), my = (int) (sy / k);
         float t = Math.min(1, (System.currentTimeMillis() - opened) / 220f);
         float in = 1 - (float) Math.pow(1 - t, 4);
         Draw.push(g);
         Draw.translate(g, 0, (1 - in) * 14);
+        Draw.scale(g, k);
 
         float x = left(), y = top();
         Draw.glass(g, x, y, W, H, 16, 0);
@@ -125,7 +136,7 @@ public final class VantaScreen extends Screen {
         float max = Math.max(0, rows * (CARD + GAP) - GAP - (bottom - bodyTop()));
         scrollTo = Mth.clamp(scrollTo, 0, max);
         scroll += (scrollTo - scroll) * 0.3f;
-        g.enableScissor((int) x, (int) bodyTop() - 1, (int) x + W, (int) bottom + 1);
+        g.enableScissor((int) (x * k), (int) (bodyTop() * k) - 1, (int) ((x + W) * k), (int) (bottom * k) + 1);
         for (int i = 0; i < cards.size(); i++) {
             Card c = cards.get(i);
             float cx = cardX(i), cy = cardY(i);
@@ -163,10 +174,11 @@ public final class VantaScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mx, double my, int button) {
+    public boolean mouseClicked(double sx, double sy, int button) {
+        double mx = sx / fit(), my = sy / fit();
         float x = left(), y = top();
         if (button != 0) {
-            return super.mouseClicked(mx, my, button);
+            return super.mouseClicked(sx, sy, button);
         }
         float tx = x + W - 16 - 3 * 64 - 3;
         for (int i = 0; i < 3; i++) {
@@ -193,7 +205,7 @@ public final class VantaScreen extends Screen {
                 return true;
             }
         }
-        return super.mouseClicked(mx, my, button);
+        return super.mouseClicked(sx, sy, button);
     }
 
     @Override
