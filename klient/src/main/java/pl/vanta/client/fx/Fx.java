@@ -84,6 +84,36 @@ public final class Fx {
         out.addVertex(px + ax + bx, py + ay + by, pz + az + bz).setUv(t.u1, t.v0).setColor(color);
     }
 
+    /** Klatka animowanej szklanki, stojąca pionowo i zwrócona do kamery. */
+    static void glass(Vec3 at, float tall, float frame, float tilt) {
+        int i = (int) frame % 40;
+        float u0 = i % 8 / 8f, v0 = i / 8 / 5f, w = tall * 400 / 452 / 2, h = tall / 2;
+        float px = (float) (at.x - cam.x), py = (float) (at.y - cam.y), pz = (float) (at.z - cam.z), l = Math.max(0.01f, Mth.sqrt(side.x * side.x + side.z * side.z));
+        float ax = side.x / l * w, az = side.z / l * w;
+        VertexConsumer out = buffers.getBuffer(RenderType.guiTextured(pl.vanta.client.skin.Art.colored("art/glass_loop")));
+        out.addVertex(px - ax, py + h + tilt * w, pz - az).setUv(u0, v0).setColor(-1);
+        out.addVertex(px - ax, py - h + tilt * w, pz - az).setUv(u0, v0 + 0.2f).setColor(-1);
+        out.addVertex(px + ax, py - h - tilt * w, pz + az).setUv(u0 + 0.125f, v0 + 0.2f).setColor(-1);
+        out.addVertex(px + ax, py + h - tilt * w, pz + az).setUv(u0 + 0.125f, v0).setColor(-1);
+    }
+
+    static void eyes(Vec3 at, float tall, float open) {
+        Vec3 near = cam.subtract(at).normalize().scale(0.02);
+        for (int k = -1; k <= 1; k += 2) {
+            double x = at.x + side.x * 0.13 * tall * k + near.x, y = at.y - 0.08 * tall + near.y, z = at.z + side.z * 0.13 * tall * k + near.z;
+            for (int i = 0; i < 2; i++) {
+                float w = (i == 0 ? 0.05f : 0.017f) * tall, h = w * 1.5f * (i == 0 ? open : 1);
+                double ox = i == 0 ? 0 : side.x * 0.015 * tall + near.x * 0.2, oy = i == 0 ? 0 : 0.03 * tall, oz = i == 0 ? 0 : side.z * 0.015 * tall + near.z * 0.2;
+                if (i == 1 && open < 1) {
+                    continue;
+                }
+                Vec3 s = new Vec3(side.x * w, 0, side.z * w), u = new Vec3(0, h, 0), c = new Vec3(x + ox, y + oy, z + oz);
+                int color = i == 0 ? 0xFF14060B : 0xFFFFFFFF;
+                solid(c.subtract(s).add(u), c.subtract(s).subtract(u), c.add(s).subtract(u), c.add(s).add(u), color, color, color, color);
+            }
+        }
+    }
+
     /** Obrazek leżący poziomo, na przykład krąg na ziemi. */
     static void flat(Look t, double x, double y, double z, float r, int color) {
         if (color >>> 24 >= 4) {

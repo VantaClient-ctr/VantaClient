@@ -19,18 +19,21 @@ import org.slf4j.LoggerFactory;
 import pl.vanta.client.fx.Quality;
 import pl.vanta.client.fx.Visuals;
 import pl.vanta.client.gui.HudEditor;
+import pl.vanta.client.gui.PointScreen;
 import pl.vanta.client.gui.VantaScreen;
 import pl.vanta.client.hud.Hud;
 import pl.vanta.client.music.LyricsWorld;
 import pl.vanta.client.music.Music;
 import pl.vanta.client.play.Fight;
+import pl.vanta.client.play.Hotkeys;
 import pl.vanta.client.play.Lore;
+import pl.vanta.client.play.Points;
 import pl.vanta.client.skin.Veil;
 
 public final class Vanta implements ClientModInitializer {
     public static final Logger LOG = LoggerFactory.getLogger("Vanta");
     public static Config config;
-    public static KeyMapping menuKey, zoomKey, hideKey, loreKey;
+    public static KeyMapping menuKey, zoomKey, hideKey, loreKey, pointKey;
 
     public static ResourceLocation id(String path) {
         return ResourceLocation.fromNamespaceAndPath("vanta", path);
@@ -42,6 +45,7 @@ public final class Vanta implements ClientModInitializer {
         menuKey = key("menu", GLFW.GLFW_KEY_RIGHT_SHIFT);
         zoomKey = key("zoom", GLFW.GLFW_KEY_Z);
         hideKey = key("hide", GLFW.GLFW_KEY_H);
+        pointKey = key("point", GLFW.GLFW_KEY_B);
         loreKey = key("lore", GLFW.GLFW_KEY_UNKNOWN);
         WorldRenderEvents.LAST.register(ctx -> {
             long t = Perf.start();
@@ -49,6 +53,7 @@ public final class Vanta implements ClientModInitializer {
             Perf.stop("efekty", t);
             t = Perf.start();
             LyricsWorld.draw(ctx.camera());
+            Points.draw(ctx.camera(), 1);
             Perf.stop("tekst", t);
         });
         // Zwykły obrys bloku znika, gdy rysuje go Vanta.
@@ -61,6 +66,13 @@ public final class Vanta implements ClientModInitializer {
             Fight.tick(mc);
             Veil.tick(mc);
             Quality.tick(mc);
+            Hotkeys.tick(mc);
+            Points.tick(mc);
+            while (pointKey.consumeClick()) {
+                if (mc.screen == null && config.on("points")) {
+                    mc.setScreen(new PointScreen());
+                }
+            }
             Lore.tick(mc);
             while (hideKey.consumeClick()) {
                 config.toggle("hide");

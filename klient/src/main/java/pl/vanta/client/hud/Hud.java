@@ -20,7 +20,7 @@ public final class Hud {
         new Parts.Info("speed", Parts::speed),
         new Parts.Info("biome", Parts::biome),
         new Parts.Info("day", mc -> "Dzień " + (mc.level.getDayTime() / 24000 + 1)),
-        new Parts.Info("server", mc -> mc.getCurrentServer() == null ? "Świat solo" : mc.getCurrentServer().ip),
+        new Parts.Info("server", mc -> mc.getCurrentServer() == null ? "Świat solo" : Vanta.config.on("stream") ? "Serwer ukryty" : mc.getCurrentServer().ip),
         new Parts.Info("memory", Parts::memory),
         new Parts.Info("combo", mc -> "Combo " + Fight.combo),
         new Parts.Info("reach", mc -> String.format(java.util.Locale.ROOT, "%.2f bl.", Fight.reach).replace('.', ',').replace("bl,", "bl.")),

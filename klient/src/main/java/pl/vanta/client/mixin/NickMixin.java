@@ -14,7 +14,9 @@ abstract class NickMixin {
     @Inject(method = "shouldShowName(Lnet/minecraft/world/entity/LivingEntity;D)Z", at = @At("HEAD"), cancellable = true)
     private void vanta$own(LivingEntity e, double distance, CallbackInfoReturnable<Boolean> cir) {
         Minecraft mc = Minecraft.getInstance();
-        if (e == mc.player && mc.screen == null && !mc.options.hideGui && Vanta.config.on("nick")) {
+        if (e == mc.player && Vanta.config.on("stream")) {
+            cir.setReturnValue(false);
+        } else if (e == mc.player && mc.screen == null && !mc.options.hideGui && Vanta.config.on("nick")) {
             cir.setReturnValue(true);
         }
     }

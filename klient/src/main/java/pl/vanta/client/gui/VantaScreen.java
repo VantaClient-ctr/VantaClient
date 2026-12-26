@@ -6,13 +6,18 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import org.lwjgl.glfw.GLFW;
+import pl.vanta.client.Config;
 import pl.vanta.client.Feature;
 import pl.vanta.client.Flavor;
 import pl.vanta.client.Preset;
 import pl.vanta.client.Setting;
+import pl.vanta.client.Speed;
 import pl.vanta.client.Vanta;
+import pl.vanta.client.fx.Quality;
 import pl.vanta.client.music.Lyrics;
 import pl.vanta.client.music.Music;
+import pl.vanta.client.play.Hotkeys;
+import pl.vanta.client.play.Points;
 import pl.vanta.client.skin.Backdrop;
 
 import java.text.Normalizer;
@@ -38,7 +43,7 @@ public final class VantaScreen extends Screen {
     private Feature detail;
     private Setting held, typing;
     private String query = "";
-    private boolean searching;
+    private boolean searching, binding;
     private long changed = opened, frame;
     private float dt;
     private CameraType camera;
@@ -76,13 +81,14 @@ public final class VantaScreen extends Screen {
         scroll = scrollTo = 0;
         if (minecraft.player != null && detail.tab() == Feature.SELF && !List.of("arm", "swing").contains(id)) {
             camera = minecraft.options.getCameraType();
-            boolean behind = List.of("wings", "cape", "trail").contains(id);
+            boolean behind = List.of("wings", "cape", "trail", "pet").contains(id);
             minecraft.options.setCameraType(behind ? CameraType.THIRD_PERSON_BACK : CameraType.THIRD_PERSON_FRONT);
         }
     }
 
     private void close() {
         detail = null;
+        binding = false;
         if (camera != null) {
             minecraft.options.setCameraType(camera);
             camera = null;
@@ -114,6 +120,10 @@ public final class VantaScreen extends Screen {
         return query.isBlank() && tab == Feature.SETS;
     }
 
+    private boolean fast() {
+        return query.isBlank() && tab == Feature.SPEED;
+    }
+
     /** Menu zajmuje zawsze tę samą część ekranu, niezależnie od skali interfejsu. */
     private float fit() {
         return Math.min(width * 0.90f / W, height * 0.90f / H);
@@ -140,7 +150,7 @@ public final class VantaScreen extends Screen {
     }
 
     private float bodyTop() {
-        return detail != null ? top() + 58 : top() + HEAD;
+        return detail != null ? top() + 58 : top() + HEAD + (fast() ? 66 : 0);
     }
 
     private float bodyBottom() {
@@ -256,15 +266,21 @@ public final class VantaScreen extends Screen {
             presets(g, mx, my, fresh);
             return;
         }
+        if (fast()) {
+            speed(g, mx, my, tint);
+        }
         float content = (cards.size() + 2) / 3 * (CARD + GAP) - GAP + 4;
         scroll(content);
         clip(g, cx - 6, x + W - 8);
-        for (int i = 0; i < cards.size(); i++) {
-            // Karty wchodzą jedna po drugiej.
-            float late = Mth.clamp((System.currentTimeMillis() - changed - i * 22) / 260f, 0, 1), in = 1 - (1 - late) * (1 - late) * (1 - late);
-            float cy = cardY(i) + (1 - in) * 14;
-            if (in > 0.01f && cy < bodyBottom() && cy + CARD > bodyTop()) {
-                card(g, cards.get(i), cardX(i), cy, mx, my, tint, in);
+        // Najpierw wszystkie kształty, potem wszystkie ikony i napisy: karta graficzna dostaje trzy paczki zamiast stu.
+        for (int pass = 0; pass < 3; pass++) {
+            for (int i = 0; i < cards.size(); i++) {
+                // Karty wchodzą jedna po drugiej.
+                float late = Mth.clamp((System.currentTimeMillis() - changed - i * 22) / 260f, 0, 1), in = 1 - (1 - late) * (1 - late) * (1 - late);
+                float cy = cardY(i) + (1 - in) * 14;
+                if (in > 0.01f && cy < bodyBottom() && cy + CARD > bodyTop()) {
+                    card(g, cards.get(i), cardX(i), cy, mx, my, tint, in, pass);
+                }
             }
         }
         g.disableScissor();
@@ -275,30 +291,40 @@ public final class VantaScreen extends Screen {
         }
     }
 
-    private void card(GuiGraphics g, Feature f, float x, float y, int mx, int my, int tint, float a) {
+    private void card(GuiGraphics g, Feature f, float x, float y, int mx, int my, int tint, float a, int pass) {
         float w = cardWidth();
-        boolean over = my >= bodyTop() && my < bodyBottom() && in(mx, my, x, y, w, CARD), gear = !f.settings().isEmpty();
-        float h = ease("h" + f.id(), over), on = ease("t" + f.id(), Vanta.config.on(f.id()), 7);
+        boolean over = my >= bodyTop() && my < bodyBottom() && in(mx, my, x, y, w, CARD), hot = over && in(mx, my, x + w - 58, y + 5, 22, 22);
+        float h = seen("h" + f.id(), over, pass, 14), on = seen("t" + f.id(), Vanta.config.on(f.id()), pass, 7), s = seen("g" + f.id(), hot, pass, 14);
         y -= h * 1.5f;
-        if (h > 0.02f) {
-            Draw.shadow(g, x, y, w, CARD, 9, Draw.alpha(Draw.mix(0xFF000000, tint, 0.35f + 0.5f * on), 0.5f * h * a));
-        }
-        Draw.glass(g, x, y, w, CARD, 13, h * 0.7f, a);
-        if (on > 0.02f) {
-            float level = 14 + 14 * on + 5 * h;
-            Draw.liquid(g, x + 0.5f, y, w - 1, CARD - 0.5f, 12.5f, level, f.id().hashCode() % 50, Draw.alpha(tint, 0.42f * on * a), Draw.alpha(Draw.mix(tint, Draw.DARK, 0.45f), 0.50f * on * a));
-        }
-        Draw.round(g, x + 9, y + 9, 25, 25, 8, Draw.alpha(Draw.mix(0x22FFFFFF, Draw.mix(tint, 0xFFFFFFFF, 0.2f), on), a), Draw.alpha(Draw.mix(0x10FFFFFF, Draw.mix(tint, Draw.DARK, 0.18f), on), a));
-        Draw.center(g, Draw.icon(f.icon()), x + 21.5f, y + 15.5f, 1.05f, Draw.alpha(Draw.mix(Draw.SOFT, 0xFF14060B, on), a));
-        Draw.toggle(g, x + w - 33, y + 9, on);
-        Draw.text(g, Draw.fit(f.name(), w - 18), x + 10, y + 41, 1, Draw.alpha(Draw.mix(0xFFD3D9DF, 0xFFFFFFFF, on), a));
-        Draw.text(g, Draw.fit(f.hint(), (w - 20) / 0.76f), x + 10, y + 53.5f, 0.76f, Draw.alpha(Draw.mix(Draw.DIM, 0xFFE3D5DA, on), a));
-        if (gear) {
-            boolean hot = over && in(mx, my, x + w - 58, y + 5, 22, 22);
-            float s = ease("g" + f.id(), hot);
+        if (pass == 0) {
+            if (h > 0.02f) {
+                Draw.shadow(g, x, y, w, CARD, 9, Draw.alpha(Draw.mix(0xFF000000, tint, 0.35f + 0.5f * on), 0.5f * h * a));
+            }
+            Draw.glass(g, x, y, w, CARD, 13, h * 0.7f, a);
+            if (on > 0.02f) {
+                float level = 14 + 14 * on + 5 * h;
+                Draw.liquid(g, x + 0.5f, y, w - 1, CARD - 0.5f, 12.5f, level, f.id().hashCode() % 50, Draw.alpha(tint, 0.42f * on * a), Draw.alpha(Draw.mix(tint, Draw.DARK, 0.45f), 0.50f * on * a));
+            }
+            Draw.round(g, x + 9, y + 9, 25, 25, 8, Draw.alpha(Draw.mix(0x22FFFFFF, Draw.mix(tint, 0xFFFFFFFF, 0.2f), on), a), Draw.alpha(Draw.mix(0x10FFFFFF, Draw.mix(tint, Draw.DARK, 0.18f), on), a));
+            Draw.toggle(g, x + w - 33, y + 9, on);
             Draw.round(g, x + w - 56, y + 7.5f, 17, 17, 6, Draw.alpha(0x30FFFFFF, s * a));
-            Draw.center(g, Draw.icon(Icon.GEAR_SIX), x + w - 47.5f, y + 10.5f, 0.9f, Draw.alpha(Draw.mix(Draw.SOFT, 0xFFFFFFFF, s), a));
+        } else if (pass == 1) {
+            Draw.center(g, Draw.icon(f.icon()), x + 21.5f, y + 15.5f, 1.05f, Draw.alpha(Draw.mix(Draw.SOFT, 0xFF14060B, on), a));
+            Draw.center(g, Draw.icon(Icon.GEAR_SIX), x + w - 47.5f, y + 10.5f, 0.9f, Draw.alpha(Draw.mix(f.settings().isEmpty() ? 0xFF5B636B : Draw.SOFT, 0xFFFFFFFF, s), a));
+        } else {
+            Draw.text(g, Draw.fit(f.name(), w - 18), x + 10, y + 41, 1, Draw.alpha(Draw.mix(0xFFD3D9DF, 0xFFFFFFFF, on), a));
+            Draw.text(g, Draw.fit(f.hint(), (w - 20) / 0.76f), x + 10, y + 53.5f, 0.76f, Draw.alpha(Draw.mix(0xFF98A2AB, 0xFFE3D5DA, on), a));
+            Integer key = Vanta.config.keys.get(f.id());
+            if (key != null) {
+                Component k = Draw.ui(Hotkeys.name(f.id()));
+                Draw.text(g, k, x + 40, y + 17, 0.8f, Draw.alpha(Draw.SOFT, a));
+            }
         }
+    }
+
+    /** Animacja przesuwa się raz na klatkę, choć karta rysuje się w trzech przejściach. */
+    private float seen(String key, boolean on, int pass, float speed) {
+        return pass == 0 ? ease(key, on, speed) : anim.getOrDefault(key, on ? 1f : 0f);
     }
 
     private void rail(GuiGraphics g, int mx, int my, float x, float y, int tint) {
@@ -322,7 +348,7 @@ public final class VantaScreen extends Screen {
             Draw.center(g, Draw.icon(Feature.TAB_ICONS[i]), x + 25, ty + 5.5f, 1.05f, c);
             Draw.text(g, Draw.ui(Feature.TABS[i]), x + 39 + h * 1.5f, ty + 7, 1.05f, c);
         }
-        float by = y + H - 74, h = ease("edit", in(mx, my, x + 10, by, RAIL - 18, 26));
+        float by = y + H - 72, h = ease("edit", in(mx, my, x + 10, by, RAIL - 18, 26));
         Draw.glass(g, x + 10, by, RAIL - 18, 26, 9, h);
         Draw.center(g, Draw.icon(Icon.ARROWS_OUT_CARDINAL), x + 25, by + 7, 1, Draw.TEXT);
         Draw.text(g, Draw.ui("Ułóż ekran"), x + 39, by + 8.5f, 1.05f, Draw.TEXT);
@@ -383,6 +409,60 @@ public final class VantaScreen extends Screen {
         }
     }
 
+    // Wydajność
+
+    private static final String[] LEVELS = {"Najwięcej FPS", "Pół na pół", "Najładniej"}, LEVEL_ABOUT = {"Mało szczegółów", "Dobre do gry", "Mocny komputer"};
+    private static final String[] LEVEL_ICONS = {Icon.ROCKET_LAUNCH, Icon.GAUGE, Icon.SPARKLE};
+    private static Runnable slower;
+
+    private float levelX(int i) {
+        return inner() + 162 + i * ((W - RAIL - 2 * PAD - 162 + GAP) / 3f);
+    }
+
+    private float levelWidth() {
+        return (W - RAIL - 2 * PAD - 162 + GAP) / 3f - GAP;
+    }
+
+    private void speed(GuiGraphics g, int mx, int my, int tint) {
+        float x = inner(), y = top() + HEAD + 2;
+        Draw.glass(g, x, y, 154, 56, 13, 0);
+        int fps = minecraft.getFps(), worst = Quality.worst();
+        Component n = Draw.title(String.valueOf(fps));
+        Draw.text(g, n, x + 12, y + 11, 1.7f, 0xFFFFFFFF);
+        Draw.text(g, Draw.ui("FPS"), x + 16 + Draw.width(n) * 1.7f, y + 18, 0.9f, Draw.SOFT);
+        Draw.text(g, Draw.ui(slower != null ? "Cofnij zmiany" : worst > 0 ? "Najsłabsze klatki: " + worst : "Mierzę…"), x + 12, y + 40, 0.8f,
+            slower != null && in(mx, my, x, y + 34, 100, 20) ? 0xFFFFFFFF : slower != null ? Draw.mix(tint, 0xFFFFFFFF, 0.3f) : Draw.SOFT);
+        for (int i = 0; i < 44; i++) {
+            float v = Quality.time(43 - i), h = Mth.clamp(v / 33 * 26, 1, 26);
+            Draw.round(g, x + 98 + i, y + 32 - h, 0.7f, h, 0, v < 9 ? 0xFF5CF27A : v < 20 ? 0xFFFFC45C : 0xFFFF5C5C);
+        }
+        for (int i = 0; i < 3; i++) {
+            float lx = levelX(i), w = levelWidth(), h = ease("lv" + i, in(mx, my, lx, y, w, 56));
+            Draw.glass(g, lx, y, w, 56, 13, h * 0.7f);
+            Draw.liquid(g, lx + 0.5f, y, w - 1, 55.5f, 12.5f, 14 + 8 * h + 7 * (2 - i), i * 9, Draw.alpha(tint, 0.5f), Draw.alpha(Draw.mix(tint, Draw.DARK, 0.45f), 0.6f));
+            Draw.center(g, Draw.icon(LEVEL_ICONS[i]), lx + 16, y + 9, 1.1f, 0xFFFFFFFF);
+            Draw.text(g, Draw.fit(LEVELS[i], (w - 30) / 0.95f), lx + 28, y + 11, 0.95f, 0xFFFFFFFF);
+            Draw.text(g, Draw.fit(LEVEL_ABOUT[i], (w - 16) / 0.76f), lx + 10, y + 40, 0.76f, 0xFFE3D5DA);
+        }
+    }
+
+    private boolean clickSpeed(double mx, double my) {
+        float y = top() + HEAD + 2;
+        for (int i = 0; i < 3; i++) {
+            if (in(mx, my, levelX(i), y, levelWidth(), 56)) {
+                Runnable back = Speed.apply(Speed.Level.values()[i]);
+                slower = slower == null ? back : slower;
+                return true;
+            }
+        }
+        if (slower != null && in(mx, my, inner(), y + 34, 100, 20)) {
+            slower.run();
+            slower = null;
+            return true;
+        }
+        return false;
+    }
+
     // Zestawy
 
     private float setX(int i) {
@@ -430,7 +510,30 @@ public final class VantaScreen extends Screen {
         for (Setting s : detail.settings()) {
             h += tall(s);
         }
-        return h;
+        return h + (listing() ? 26 + Points.here().size() * 26 : 0);
+    }
+
+    private boolean listing() {
+        return detail.id().equals("points") && minecraft.player != null;
+    }
+
+    /** Lista zapisanych miejsc z koszem przy każdym. */
+    private void points(GuiGraphics g, float x, float y, float w, int mx, int my) {
+        if (!listing()) {
+            return;
+        }
+        List<Config.Point> all = Points.here();
+        Draw.text(g, Draw.ui(all.isEmpty() ? "Naciśnij " + Vanta.keyName(Vanta.pointKey) + " w grze, żeby dodać" : "Zapisane w tym świecie"), x, y + 8, 0.9f, Draw.SOFT);
+        for (int i = 0; i < all.size(); i++) {
+            Config.Point p = all.get(i);
+            float py = y + 24 + i * 26;
+            Draw.glass(g, x, py, w, 22, 8, 0);
+            Draw.round(g, x + 8, py + 7, 8, 8, 4, p.color);
+            Draw.text(g, Draw.fit(p.name, 100), x + 22, py + 7, 0.95f, Draw.TEXT);
+            Component d = Draw.ui(Points.near(p) ? Math.round(Points.distance(p)) + " m" : "inny wymiar");
+            Draw.text(g, d, x + w - 26 - Draw.width(d) * 0.85f, py + 7.5f, 0.85f, Draw.SOFT);
+            Draw.center(g, Draw.icon(Icon.TRASH), x + w - 12, py + 6, 0.9f, in(mx, my, x + w - 22, py, 22, 22) ? 0xFFFF6B6B : Draw.DIM);
+        }
     }
 
     private void detail(GuiGraphics g, int mx, int my) {
@@ -454,12 +557,20 @@ public final class VantaScreen extends Screen {
             }
             ry += tall(s);
         }
+        points(g, x + 16, ry, SIDE - 36, mx, my);
         g.disableScissor();
         bar(g, x + SIDE - 10, rows());
 
         float by = y + H - 36;
-        Draw.glass(g, x + 16, by, SIDE - 32, 24, 10, ease("reset", in(mx, my, x + 16, by, SIDE - 32, 24)));
-        Draw.center(g, Draw.ui("Przywróć domyślne"), x + SIDE / 2f, by + 8, 1, Draw.TEXT);
+        float half = (SIDE - 38) / 2f;
+        Draw.glass(g, x + 16, by, half, 24, 10, binding ? 1 : ease("bind", in(mx, my, x + 16, by, half, 24)));
+        Draw.center(g, Draw.ui(binding ? "Naciśnij klawisz" : "Klawisz: " + Hotkeys.name(detail.id())), x + 16 + half / 2, by + 8, 0.92f, binding ? tint : Draw.TEXT);
+        Draw.glass(g, x + 22 + half, by, half, 24, 10, ease("reset", in(mx, my, x + 22 + half, by, half, 24)));
+        Draw.center(g, Draw.ui("Domyślne"), x + 22 + half * 1.5f, by + 8, 0.92f, Draw.TEXT);
+        if (detail.settings().isEmpty()) {
+            Draw.center(g, Draw.ui("Ta funkcja nie ma ustawień."), x + SIDE / 2f, bodyTop() + 14, 0.95f, Draw.SOFT);
+            Draw.center(g, Draw.ui("Możesz przypisać jej klawisz na dole."), x + SIDE / 2f, bodyTop() + 28, 0.95f, Draw.DIM);
+        }
     }
 
     private void row(GuiGraphics g, Setting s, float x, float y, float w, int mx, int my, int tint) {
@@ -536,7 +647,14 @@ public final class VantaScreen extends Screen {
             Vanta.config.toggle(detail.id());
             return true;
         }
-        if (in(mx, my, x + 16, y + H - 36, SIDE - 32, 24)) {
+        float half = (SIDE - 38) / 2f;
+        if (in(mx, my, x + 16, y + H - 36, half, 24)) {
+            binding = !binding;
+            return true;
+        }
+        binding = false;
+        if (in(mx, my, x + 22 + half, y + H - 36, half, 24)) {
+            Vanta.config.keys.remove(detail.id());
             detail.settings().forEach(Setting::reset);
             Vanta.config.save();
             return true;
@@ -564,6 +682,12 @@ public final class VantaScreen extends Screen {
                 return true;
             }
             ry += tall(s);
+        }
+        int i = (int) Math.floor((my - ry - 24) / 26);
+        if (listing() && i >= 0 && i < Points.here().size() && mx > x + SIDE - 42) {
+            Points.here().remove(i);
+            Vanta.config.save();
+            return true;
         }
         return false;
     }
@@ -597,7 +721,7 @@ public final class VantaScreen extends Screen {
                     return true;
                 }
             }
-            if (in(mx, my, x + 10, y + H - 74, RAIL - 18, 26) && minecraft.player != null) {
+            if (in(mx, my, x + 10, y + H - 72, RAIL - 18, 26) && minecraft.player != null) {
                 minecraft.setScreen(new HudEditor());
                 return true;
             }
@@ -615,6 +739,9 @@ public final class VantaScreen extends Screen {
             if (sets()) {
                 return clickSets(mx, my);
             }
+            if (fast() && clickSpeed(mx, my)) {
+                return true;
+            }
         }
         List<Feature> cards = cards();
         for (int i = 0; !sets() && i < cards.size() && my >= bodyTop() && my < bodyBottom(); i++) {
@@ -622,7 +749,7 @@ public final class VantaScreen extends Screen {
             float cx = cardX(i), cy = cardY(i), w = cardWidth();
             if (in(mx, my, cx, cy, w, CARD)) {
                 // Prawy przycisk na karcie też otwiera ustawienia.
-                if (!f.settings().isEmpty() && (button == 1 || in(mx, my, cx + w - 58, cy + 3, 21, 24))) {
+                if (button == 1 || in(mx, my, cx + w - 58, cy + 3, 21, 24)) {
                     open(f.id());
                 } else if (button == 0) {
                     Vanta.config.toggle(f.id());
@@ -691,6 +818,17 @@ public final class VantaScreen extends Screen {
 
     @Override
     public boolean keyPressed(int key, int scan, int mods) {
+        if (binding && detail != null) {
+            // Escape zdejmuje klawisz, każdy inny go ustawia.
+            if (key == GLFW.GLFW_KEY_ESCAPE) {
+                Vanta.config.keys.remove(detail.id());
+            } else {
+                Vanta.config.keys.put(detail.id(), key);
+            }
+            Vanta.config.save();
+            binding = false;
+            return true;
+        }
         if (typing != null) {
             String v = typing.text();
             if (key == GLFW.GLFW_KEY_BACKSPACE && !v.isEmpty()) {

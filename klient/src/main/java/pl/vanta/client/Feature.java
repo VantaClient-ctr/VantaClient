@@ -178,7 +178,7 @@ public record Feature(String id, String name, String about, String icon, int tab
         f("hits", "Cząsteczki trafień", "Wylatują z celu", Icon.SPARKLE, FIGHT, true, HITS_SHAPE, HITS_COLOR, HITS_COUNT, HITS_SIZE, HITS_POWER, HITS_FALL),
         f("wave", "Fala uderzenia", "Rosnący pierścień", Icon.CIRCLES_THREE, FIGHT, true, WAVE_COLOR, WAVE_SIZE),
         f("hurt", "Kolor obrażeń", "Zamiast czerwonego", Icon.DROP, FIGHT, false, HURT_COLOR, HURT_POWER),
-        f("sound", "Dźwięk trafienia", "Zamiast zwykłego stuknięcia", Icon.BELL_RINGING, FIGHT, false, SOUND_KIND, SOUND_LOUD, SOUND_RISE),
+        f("sound", "Dźwięk trafienia", "Potwierdza każdy cios", Icon.BELL_RINGING, FIGHT, false, SOUND_KIND, SOUND_LOUD, SOUND_RISE),
         f("kill", "Efekt pokonania", "Gdy cel znika", Icon.SKULL, FIGHT, false, KILL_KIND, KILL_COLOR),
         f("combo", "Combo", "Trafienia pod rząd", Icon.LIGHTNING, FIGHT, false),
         f("reach", "Odległość ciosu", "Z ostatniego trafienia", Icon.RULER, FIGHT, false),

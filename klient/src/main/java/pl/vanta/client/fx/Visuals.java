@@ -51,6 +51,59 @@ public final class Visuals {
         }
     }
 
+    private record Kill(Vec3 at, long born, int kind, double tall) {}
+
+    private static final List<Kill> KILLS = new ArrayList<>();
+
+    public static void killed(Entity target) {
+        if (!on("kill")) {
+            return;
+        }
+        Vec3 at = target.position();
+        int kind = KILL_KIND.index();
+        KILLS.add(new Kill(at, System.currentTimeMillis(), kind, target.getBbHeight()));
+        if (kind == 1) {
+            Sparks.burst(HITS_SHAPE.index(), at.add(0, target.getBbHeight() / 2, 0), 0.6, target.getBbHeight(), 70, 2.2f, 0.012f, 0.14f, i -> KILL_COLOR.color(i * 0.02f), at.y);
+        }
+        RINGS.add(new Ring(at.add(0, 0.05, 0), System.currentTimeMillis(), true, 2.2f, KILL_COLOR));
+    }
+
+    private static void kills() {
+        long now = System.currentTimeMillis();
+        KILLS.removeIf(k -> now - k.born > 1600);
+        for (Kill k : KILLS) {
+            float t = (now - k.born) / 1600f, a = Mth.clamp((1 - t) * 2, 0, 1) * Mth.clamp(t * 10, 0, 1);
+            int c = KILL_COLOR.color(t * 0.3f);
+            if (k.kind == 0) {
+                Beam.draw(k.at, 0.9 * (1 - 0.6 * t), 14, c, a);
+                Beam.draw(k.at, 0.35 * (1 - 0.6 * t), 18, Draw.mix(c, 0xFFFFFFFF, 0.5f), a);
+            } else if (k.kind == 2) {
+                double y = k.at.y + k.tall * 0.6 + t * t * 5;
+                for (int i = 11; i >= 0; i--) {
+                    double s = t * 9 - i * 0.22, r = 0.28 * (1 - t * 0.5);
+                    Fx.sprite(Fx.GLOW, k.at.x + Math.cos(s) * r, y - i * 0.16, k.at.z + Math.sin(s) * r, 0.34f - i * 0.022f, 0, Draw.alpha(c, a * (1 - i / 12f)));
+                }
+                Fx.sprite(Fx.SPARK, k.at.x + Math.cos(t * 9) * 0.28 * (1 - t * 0.5), y, k.at.z + Math.sin(t * 9) * 0.28 * (1 - t * 0.5), 0.5f, 0, Draw.alpha(Draw.mix(c, 0xFFFFFFFF, 0.6f), a));
+            }
+        }
+    }
+
+    private static Vec3 petAt;
+
+    /** Mała szklanka z oczami. Goni gracza z opóźnieniem, jakby naprawdę leciała. */
+    private static void pet(LocalPlayer p, Vec3 at, float pt, float dt) {
+        double time = System.nanoTime() / 1e9 % 10000;
+        float yaw = Mth.rotLerp(pt, p.yBodyRotO, p.yBodyRot) * Mth.DEG_TO_RAD, s = PET_SIZE.get();
+        double k = PET_SIDE.index() == 0 ? -1 : 1;
+        Vec3 want = at.add(Math.cos(yaw) * 0.85 * k + Math.sin(yaw) * 0.25, 1.35 + 0.08 * Math.sin(time * 2.2), Math.sin(yaw) * 0.85 * k - Math.cos(yaw) * 0.25);
+        petAt = petAt == null || petAt.distanceTo(want) > 6 ? want : petAt.lerp(want, 1 - Math.exp(-dt * 6));
+        Fx.sprite(Fx.GLOW, petAt.x, petAt.y, petAt.z, 0.55f * s, 0, Draw.alpha(Vanta.config.tint(), 0.35f));
+        Fx.glass(petAt, 0.62f * s, (float) (time / 4 % 1 * 40), 0.06f * (float) Math.sin(time * 2.2));
+        // Oczy mrugają co kilka sekund.
+        float blink = time % 3.7 < 0.12 ? 0.25f : 1;
+        Fx.eyes(petAt, 0.62f * s, blink);
+    }
+
     public static void broken(BlockPos pos) {
         if (on("break")) {
             Sparks.burst(BREAK_SHAPE.index(), Vec3.atCenterOf(pos), 0.8, 0.8, BREAK_COUNT.index(), 0.9f, 0.01f, 0.1f, i -> BREAK_COLOR.color(i * 0.05f), pos.getY());
@@ -62,6 +115,8 @@ public final class Visuals {
             level = mc.level;
             Sparks.clear();
             RINGS.clear();
+            KILLS.clear();
+            petAt = null;
             TRAIL.clear();
             box = null;
         }
@@ -100,8 +155,12 @@ public final class Visuals {
         Vec3 at = p.getPosition(pt);
         ribbon(at, p, pt);
         rings();
+        kills();
         if (!p.isInvisible() && !p.isSpectator()) {
             self(p, at, pt, dt, camera.isDetached());
+            if (on("pet") && camera.isDetached()) {
+                pet(p, at, pt, dt);
+            }
             if (on("orbit")) {
                 orbit(at, p.getBbHeight(), System.nanoTime() / 1e9 % 10000);
             }

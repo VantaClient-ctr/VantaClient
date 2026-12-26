@@ -31,6 +31,9 @@ final class Parts {
     }
 
     static String coords(Minecraft mc) {
+        if (Vanta.config.on("stream")) {
+            return "Pozycja ukryta";
+        }
         String side = switch (mc.player.getDirection()) {
             case NORTH -> "płn.";
             case SOUTH -> "płd.";

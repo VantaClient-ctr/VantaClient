@@ -266,6 +266,54 @@ public class Tour implements FabricClientGameTest {
             t.waitTicks(10);
             t.takeScreenshot("7b-bez-zoomu");
             perf(t);
+            t.setScreen(() -> new VantaScreen(null));
+            t.runOnClient(mc -> ((VantaScreen) mc.screen).tab(Feature.SPEED));
+            t.waitTicks(25);
+            t.takeScreenshot("7c-wydajnosc");
+            t.setScreen(() -> null);
+            t.runOnClient(mc -> {
+                pl.vanta.client.play.Points.add("Dom", 0xFFFFE066);
+                mc.player.setYRot(0);
+                mc.player.setXRot(8);
+                Vanta.config.features.put("pet", true);
+                Vanta.config.features.put("lying", true);
+                Vanta.config.features.put("kill", true);
+                Vanta.config.features.put("nick", true);
+            });
+            world.getServer().runCommand("gamemode survival @p");
+            world.getServer().runCommand("execute as @p at @s run tp @s ~ ~ ~-9");
+            world.getServer().runCommand("execute at @p run summon item ~1 ~1 ~3 {Item:{id:\"minecraft:diamond_sword\",count:1}}");
+            world.getServer().runCommand("execute at @p run summon item ~-1 ~1 ~3 {Item:{id:\"minecraft:grass_block\",count:5}}");
+            t.waitTicks(25);
+            t.takeScreenshot("7d-punkt");
+            t.runOnClient(mc -> {
+                mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+                pl.vanta.client.fx.Visuals.killed(mc.player);
+            });
+            t.waitTicks(8);
+            t.takeScreenshot("7e-towarzysz");
+            t.setScreen(() -> new VantaScreen(null));
+            t.runOnClient(mc -> ((VantaScreen) mc.screen).open("points"));
+            t.waitTicks(12);
+            t.takeScreenshot("7f-punkty");
+            t.setScreen(pl.vanta.client.gui.PointScreen::new);
+            t.waitTicks(6);
+            t.takeScreenshot("7g-nowy-punkt");
+            t.setScreen(() -> null);
+            for (int i = 1; i < 5; i++) {
+                int n = i;
+                t.runOnClient(mc -> {
+                    mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+                    Vanta.config.features.put("swing", true);
+                    Feature.SWING_STYLE.set(n);
+                    mc.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+                });
+                t.waitTicks(4);
+            }
+            for (pl.vanta.client.Speed.Level l : pl.vanta.client.Speed.Level.values()) {
+                t.runOnClient(mc -> pl.vanta.client.Speed.apply(l).run());
+            }
+            t.runOnClient(mc -> Vanta.config.features.clear());
             t.runOnClient(mc -> mc.reloadResourcePacks());
             t.waitTicks(4);
             t.takeScreenshot("8-ladowanie");
