@@ -54,10 +54,10 @@ public class Tour implements FabricClientGameTest {
             t.takeScreenshot("5-edytor");
             t.setScreen(() -> null);
             t.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
-            t.getInput().holdKey(GLFW.GLFW_KEY_S);
+            t.getInput().holdKey(GLFW.GLFW_KEY_D);
             t.waitTicks(25);
             t.takeScreenshot("6-peleryna");
-            t.getInput().releaseKey(GLFW.GLFW_KEY_S);
+            t.getInput().releaseKey(GLFW.GLFW_KEY_D);
             t.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
             world.getServer().runCommand("execute as @p at @s run tp @s ~ ~ ~ 0 20");
             world.getServer().runCommand("execute at @p run summon cow ~ ~ ~2.2 {NoAI:1b}");
