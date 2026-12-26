@@ -55,6 +55,25 @@ jobs:
             if [ -n "$u" ]; then curl -fsSL "$u" -o "zestaw/$m.jar"; echo "$m: $u"; else echo "$m: brak wydania"; fi
           done | tee /tmp/wyniki/zestaw.log
           xvfb-run -a -s '-screen 0 1920x1080x24' gradle runClientGameTest -Pminecraft=${{ matrix.minecraft }} -Pfapi=$FAPI --stacktrace 2>&1 | tee /tmp/wyniki/gra.log
+      - name: Porównanie zestawów modów
+        if: hashFiles('klient/porownaj') != ''
+        working-directory: klient
+        run: |
+          mkdir -p dodatki
+          for m in $(cat porownaj); do
+            u=$(curl -fsSG "https://api.modrinth.com/v2/project/$m/version" --data-urlencode 'loaders=["fabric"]' --data-urlencode 'game_versions=["${{ matrix.minecraft }}"]' | jq -r '.[0].files[0].url // empty')
+            [ -n "$u" ] && curl -fsSL "$u" -o "dodatki/$m.jar"
+          done; ls dodatki
+          for m in $(cat porownaj); do rm -f "zestaw/$m.jar"; done
+          for i in 1 2 3; do
+            for wariant in podstawa $(grep -v cloth-config porownaj); do
+              rm -rf /tmp/z && cp -r zestaw /tmp/z
+              [ $wariant != podstawa ] && cp dodatki/$wariant.jar zestaw/
+              [ $wariant = moreculling ] && cp dodatki/cloth-config.jar zestaw/
+              xvfb-run -a -s '-screen 0 1920x1080x24' gradle runClientGameTest -Ppomiar=true -Pminecraft=${{ matrix.minecraft }} -Pfapi=$FAPI 2>&1 | grep -a POMIAR | sed "s/^/$i $wariant /" | tee -a /tmp/wyniki/porownanie.log || true
+              rm -rf zestaw && cp -r /tmp/z zestaw
+            done
+          done
       - name: Zapis wyników
         if: always()
         run: |

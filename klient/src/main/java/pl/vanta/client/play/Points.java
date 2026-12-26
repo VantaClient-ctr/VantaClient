@@ -101,7 +101,7 @@ public final class Points {
             float w = mc.font.width(c);
             mc.font.drawInBatch(c, -w / 2, 0, Draw.mix(p.color, 0xFFFFFFFF, 0.35f), false, pose.last().pose(), buffers, Font.DisplayMode.SEE_THROUGH, 0xA0101216, 0xF000F0);
             // Tło zasłania litery z tego samego rysowania, więc napis idzie drugi raz na wierzch.
-            pose.translate(0, 0, 0.05f);
+            buffers.endBatch();
             mc.font.drawInBatch(c, -w / 2, 0, Draw.mix(p.color, 0xFFFFFFFF, 0.35f), false, pose.last().pose(), buffers, Font.DisplayMode.SEE_THROUGH, 0, 0xF000F0);
         }
         buffers.endBatch();

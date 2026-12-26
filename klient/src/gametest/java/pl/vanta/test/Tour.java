@@ -104,6 +104,14 @@ public class Tour implements FabricClientGameTest {
             mc.getWindow().setWindowed(1600, 900);
             mc.options.particles().set(net.minecraft.server.level.ParticleStatus.ALL);
         });
+        if (Boolean.getBoolean("vanta.tylkoPomiar")) {
+            try (var world = t.worldBuilder().create()) {
+                world.getClientWorld().waitForChunksRender();
+                t.waitTicks(60);
+                perf(t);
+            }
+            return;
+        }
         t.waitTicks(30);
         big(t, "0-menu-glowne");
         t.setScreen(() -> new net.minecraft.client.gui.screens.options.OptionsScreen(null, net.minecraft.client.Minecraft.getInstance().options));
