@@ -59,6 +59,10 @@ public class Tour implements FabricClientGameTest {
             Feature.ALL.forEach(f -> Vanta.config.features.put(f.id(), false));
             mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
             Music.set(song());
+        });
+        t.waitTicks(20);
+        t.waitFor(mc -> Lyrics.state != Lyrics.State.LOADING, 400);
+        t.runOnClient(mc -> {
             Lyrics.lines = Lyrics.parse("[00:01]To jest próbny wers napisany do testu\n[00:02]A to drugi wers, trochę dłuższy, żeby sprawdzić łamanie linii w świecie gry\n[09:40]", 600000);
             Lyrics.state = Lyrics.State.READY;
             Music.track().duration = 600000;
