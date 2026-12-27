@@ -19,6 +19,7 @@ import org.slf4j.LoggerFactory;
 import pl.vanta.client.fx.Quality;
 import pl.vanta.client.fx.Visuals;
 import pl.vanta.client.gui.HudEditor;
+import pl.vanta.client.gui.LyricsEditor;
 import pl.vanta.client.gui.PointScreen;
 import pl.vanta.client.gui.VantaScreen;
 import pl.vanta.client.hud.Hud;
@@ -28,6 +29,7 @@ import pl.vanta.client.play.Fight;
 import pl.vanta.client.play.Hotkeys;
 import pl.vanta.client.play.Lore;
 import pl.vanta.client.play.Points;
+import pl.vanta.client.skin.Shulker;
 import pl.vanta.client.skin.Veil;
 
 public final class Vanta implements ClientModInitializer {
@@ -68,6 +70,7 @@ public final class Vanta implements ClientModInitializer {
             Quality.tick(mc);
             Perf.tick(mc);
             Hotkeys.tick(mc);
+            Commands.tick(mc);
             Points.tick(mc);
             while (pointKey.consumeClick()) {
                 if (mc.screen == null && config.on("points")) {
@@ -89,6 +92,8 @@ public final class Vanta implements ClientModInitializer {
                 }
             }
         });
+        Commands.register();
+        net.fabricmc.fabric.api.client.rendering.v1.TooltipComponentCallback.EVENT.register(d -> d instanceof Shulker s ? new Shulker.View(s) : null);
         AttackEntityCallback.EVENT.register((player, level, hand, target, hit) -> {
             if (level.isClientSide) {
                 Visuals.hit(target);
@@ -99,7 +104,7 @@ public final class Vanta implements ClientModInitializer {
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STARTED.register(mc -> Speed.first());
         HudRenderCallback.EVENT.register((g, delta) -> {
             Minecraft mc = Minecraft.getInstance();
-            boolean own = mc.screen instanceof VantaScreen s && !s.live() || mc.screen instanceof HudEditor;
+            boolean own = mc.screen instanceof VantaScreen s && !s.live() || mc.screen instanceof HudEditor || mc.screen instanceof LyricsEditor;
             if (!mc.options.hideGui && !mc.getDebugOverlay().showDebugScreen() && !own) {
                 g.flush();
                 long t = Perf.start();

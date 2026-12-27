@@ -38,6 +38,12 @@ public class Tour implements FabricClientGameTest {
         return s;
     }
 
+    private static java.util.Map<String, Boolean> clean(java.util.Map<String, Boolean> m) {
+        var out = new java.util.HashMap<>(m);
+        out.keySet().removeIf(k -> Feature.ALL.stream().noneMatch(f -> f.id().equals(k)));
+        return out;
+    }
+
     private static void big(ClientGameTestContext t, String name) {
         t.takeScreenshot(name);
     }
@@ -154,7 +160,54 @@ public class Tour implements FabricClientGameTest {
             t.waitTicks(12);
             t.takeScreenshot("3-szukanie-2");
             t.runOnClient(mc -> {
-                for (String f : new String[] {"wings", "halo", "orbit", "feet", "compass", "graph", "held", "stock", "clock", "session", "speed", "biome", "day", "server", "memory", "combo", "reach"}) {
+                Vanta.config.stars.add("wings");
+                Vanta.config.profiles.put("Mój profil", pl.vanta.client.Profiles.snapshot());
+                ((VantaScreen) mc.screen).tab(-1);
+            });
+            t.waitTicks(16);
+            big(t, "3-wszystko");
+            t.runOnClient(mc -> Vanta.config.rows = true);
+            t.waitTicks(6);
+            big(t, "3-lista");
+            t.runOnClient(mc -> {
+                Vanta.config.rows = false;
+                ((VantaScreen) mc.screen).page(1);
+            });
+            t.waitTicks(10);
+            big(t, "3-ustawienia");
+            t.runOnClient(mc -> ((VantaScreen) mc.screen).page(2));
+            t.waitTicks(8);
+            big(t, "3-punkty");
+            t.runOnClient(mc -> {
+                String code = pl.vanta.client.Profiles.code();
+                var back = pl.vanta.client.Profiles.read(code);
+                if (back == null || !back.features.equals(clean(Vanta.config.features)) || pl.vanta.client.Profiles.read("VANTA1.abc") != null || pl.vanta.client.Profiles.read(null) != null) {
+                    throw new AssertionError("Kod profilu nie wrócił taki sam: " + code);
+                }
+                pl.vanta.client.Profiles.use(back, "Test").run();
+                mc.setScreen(new pl.vanta.client.gui.LyricsEditor(null));
+            });
+            for (int i = 0; i < 5; i++) {
+                int n = i;
+                t.runOnClient(mc -> {
+                    ((pl.vanta.client.gui.LyricsEditor) mc.screen).tab(n);
+                    Feature.L_COLOR.set(n == 0 ? 7 : 0);
+                    Feature.L_ONE.set(n == 0 ? pl.vanta.client.Setting.CUSTOM : 1);
+                    if (n > 0 && n < 4) {
+                        pl.vanta.client.gui.LyricsEditor.look(new java.util.ArrayList<>(pl.vanta.client.gui.LyricsEditor.LOOKS.keySet()).get(n - 1));
+                    }
+                });
+                t.waitTicks(24);
+                big(t, "4-tekst-" + i);
+            }
+            t.runOnClient(mc -> {
+                Vanta.config.profiles.clear();
+                Vanta.config.profile = "";
+                Vanta.config.numbers.keySet().removeIf(k -> k.startsWith("lyrics."));
+                mc.setScreen(new VantaScreen(null));
+            });
+            t.runOnClient(mc -> {
+                for (String f : new String[] {"wings", "halo", "orbit", "feet", "compass", "island", "tps", "food", "xp", "online", "stoper", "graph", "held", "stock", "clock", "session", "speed", "biome", "day", "server", "memory", "combo", "reach"}) {
                     Vanta.config.features.put(f, true);
                 }
             });
@@ -177,7 +230,7 @@ public class Tour implements FabricClientGameTest {
             t.waitTicks(5);
             big(t, "5b-hud-pelny");
             t.runOnClient(mc -> {
-                for (String f : new String[] {"compass", "graph", "held", "stock", "clock", "session", "speed", "biome", "day", "server", "memory", "combo", "reach", "wings", "halo", "orbit"}) {
+                for (String f : new String[] {"compass", "island", "tps", "food", "xp", "online", "stoper", "graph", "held", "stock", "clock", "session", "speed", "biome", "day", "server", "memory", "combo", "reach", "wings", "halo", "orbit"}) {
                     Vanta.config.features.put(f, false);
                 }
                 Vanta.config.features.put("hat", true);
@@ -224,7 +277,13 @@ public class Tour implements FabricClientGameTest {
             t.getInput().setCursorPos(640, 520);
             t.waitTicks(5);
             big(t, "6e-ekwipunek");
+            world.getServer().runCommand("item replace entity @p container.0 with minecraft:shulker_box[container=[{slot:0,item:{id:diamond,count:12}},{slot:4,item:{id:golden_apple,count:5}},{slot:13,item:{id:ender_pearl,count:16}}]]");
+            t.waitTicks(4);
+            t.getInput().setCursorPos(588, 575);
+            t.waitTicks(4);
+            t.takeScreenshot("6e-shulker");
             t.setScreen(() -> null);
+            t.runOnClient(mc -> mc.player.connection.sendCommand("title @s title \"Duży napis\""));
             t.runOnClient(mc -> {
                 Vanta.config.flavor = 0;
                 Vanta.config.features.put("weather", false);

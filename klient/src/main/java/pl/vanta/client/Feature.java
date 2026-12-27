@@ -6,11 +6,11 @@ import java.util.List;
 
 /** Spis wszystkiego, co można włączyć w menu. */
 public record Feature(String id, String name, String about, String icon, int tab, boolean start, List<Setting> settings) {
-    public static final int HUD = 0, MUSIC = 1, FIGHT = 2, SELF = 3, WORLD = 4, SKIN = 5, PLAYERS = 6, SPEED = 7, SETS = 8;
-    public static final String[] TABS = {"Ekran", "Muzyka", "Walka", "Postać", "Świat", "Wygląd gry", "Gracze", "Wydajność", "Zestawy"};
-    public static final String[] TAB_ICONS = {Icon.MONITOR, Icon.MUSIC_NOTES, Icon.SWORD, Icon.PERSON_ARMS_SPREAD, Icon.SUN_HORIZON, Icon.PALETTE, Icon.USERS_THREE, Icon.ROCKET_LAUNCH, Icon.STACK};
+    public static final int HUD = 0, MUSIC = 1, FIGHT = 2, SELF = 3, WORLD = 4, SKIN = 5, PLAYERS = 6, SPEED = 7;
+    public static final String[] TABS = {"Ekran", "Muzyka", "Walka", "Postać", "Świat", "Wygląd gry", "Gracze", "Wydajność"};
+    public static final String[] TAB_ICONS = {Icon.MONITOR, Icon.MUSIC_NOTES, Icon.SWORD, Icon.PERSON_ARMS_SPREAD, Icon.SUN_HORIZON, Icon.PALETTE, Icon.USERS_THREE, Icon.ROCKET_LAUNCH};
     public static final String[] TAB_ABOUT = {"Informacje podczas gry", "Piosenka i jej tekst", "Celownik i efekty trafień", "Efekty na Tobie, widzisz je tylko Ty",
-        "Niebo, pogoda i światło", "Menu, przyciski i kolory", "Inni gracze i serwery", "Więcej FPS", "Wszystko ustawione jednym kliknięciem"};
+        "Niebo, pogoda i światło", "Menu, przyciski i kolory", "Inni gracze i serwery", "Więcej FPS"};
 
     private static final String[] SHAPES = {"Iskry", "Gwiazdki", "Serca", "Płatki", "Śnieżynki", "Kostki lodu"};
 
@@ -127,9 +127,25 @@ public record Feature(String id, String name, String about, String icon, int tab
         BACK = Setting.slider("back.far", "Odległość", 1.5f, 10, 0.5f, " bl.", 4),
         POINT_BEAM = Setting.toggle("point.beam", "Słup światła", true),
         POINT_SIZE = Setting.slider("point.size", "Wielkość napisu", 0.5f, 2, 0.1f, "", 1),
+        ISLAND_SONG = Setting.toggle("island.song", "Piosenka, gdy coś gra", true),
+        ISLAND_FPS = Setting.toggle("island.fps", "FPS", true),
+        WORN_AT = Setting.slider("worn.at", "Ostrzegaj od", 1, 30, 1, "%", 10),
+        TITLE_SIZE = Setting.slider("titles.size", "Wielkość", 0, 1, 0.1f, "x", 0.5f),
+        MENU_SIZE = Setting.slider("menu.size", "Wielkość menu", 0.7f, 1, 0.05f, "x", 1),
+        MENU_BLUR = Setting.toggle("menu.blur", "Rozmyte tło za menu", true),
         L_STYLE = Setting.choice("lyrics.style", "Styl", 1, "Cały wers", "Słowo po słowie", "Rozsypane"),
         L_FONT = Setting.choice("lyrics.font", "Czcionka", 1, "Onest", "Unbounded", "Caveat", "Playfair", "Oswald", "Minecraft"),
-        L_COLOR = Setting.choice("lyrics.color", "Kolory", 0, "Smak Vanty", "Ogień", "Ocean", "Zorza", "Złoto", "Biały"),
+        L_COLOR = Setting.choice("lyrics.color", "Tryb koloru", 0, "Smak Vanty", "Ogień", "Ocean", "Zorza", "Złoto", "Biały", "Jednolity", "Gradient"),
+        L_ONE = Setting.color("lyrics.one", "Kolor", 1),
+        L_TWO = Setting.color("lyrics.two", "Drugi kolor gradientu", 8),
+        L_ALPHA = Setting.slider("lyrics.alpha", "Widoczność", 0.1f, 1, 0.05f, "", 1),
+        L_DEPTH = Setting.slider("lyrics.depth", "Grubość 3D", 0, 6, 1, "", 3),
+        L_TURN = Setting.slider("lyrics.turn", "Obrót w bok", -60, 60, 5, "°", 0),
+        L_TILT = Setting.slider("lyrics.tilt", "Przechylenie", -30, 30, 2, "°", 0),
+        L_SMOOTH = Setting.slider("lyrics.smooth", "Szybkość podążania", 1, 20, 1, "", 7),
+        L_TIME = Setting.slider("lyrics.time", "Czas animacji", 0.1f, 1.2f, 0.05f, " s", 0.4f),
+        L_POP = Setting.slider("lyrics.pop", "Podskok słowa", 0, 3, 0.1f, "", 1),
+        L_OLD = Setting.slider("lyrics.old", "Widoczność poprzednich", 0.1f, 1, 0.05f, "", 0.5f),
         L_FOLLOW = Setting.choice("lyrics.follow", "Położenie", 0, "Podąża za Tobą", "Zostaje w miejscu"),
         L_DISTANCE = Setting.slider("lyrics.distance", "Odległość", 1.5f, 12, 0.5f, " m", 4),
         L_SIZE = Setting.slider("lyrics.size", "Wielkość", 0.4f, 3, 0.1f, "x", 1.3f),
@@ -167,9 +183,17 @@ public record Feature(String id, String name, String about, String icon, int tab
         f("server", "Adres serwera", "Gdzie grasz", Icon.HARD_DRIVES, HUD, false),
         f("memory", "Pamięć", "Ile zajmuje gra", Icon.MEMORY, HUD, false),
 
+        f("island", "Wyspa", "Godzina, FPS i piosenka u góry", Icon.PILL, HUD, false, ISLAND_SONG, ISLAND_FPS),
+        f("tps", "TPS serwera", "20 to pełna prędkość", Icon.CPU, HUD, false),
+        f("food", "Nasycenie", "Ile jeszcze bez głodu", Icon.HAMBURGER, HUD, false),
+        f("xp", "Doświadczenie", "Poziom i ile brakuje", Icon.STAR, HUD, false),
+        f("online", "Gracze na serwerze", "Ilu jest teraz", Icon.USERS, HUD, false),
+        f("stoper", "Stoper", "Rusza po włączeniu", Icon.TIMER, HUD, false),
+        f("worn", "Zaraz się zepsuje", "Ostrzega o zużytych rzeczach", Icon.WARNING, HUD, true, WORN_AT),
+
         f("song", "Teraz gra", "Okładka, tytuł i czas", Icon.MUSIC_NOTES, MUSIC, true),
-        f("lyrics", "Tekst w świecie", "Słowa piosenki w 3D", Icon.QUOTES, MUSIC, true, L_STYLE, L_FONT, L_COLOR, L_FOLLOW, L_DISTANCE,
-            L_SIZE, L_HEIGHT, L_GLOW, L_OUTLINE, L_COMETS, L_HISTORY, L_IN, L_OUT, L_OFFSET, L_WALLS),
+        f("lyrics", "Tekst w świecie", "Słowa piosenki w 3D", Icon.QUOTES, MUSIC, true, L_STYLE, L_FONT, L_COLOR, L_ONE, L_TWO, L_ALPHA, L_FOLLOW, L_DISTANCE,
+            L_SIZE, L_HEIGHT, L_TURN, L_TILT, L_SMOOTH, L_DEPTH, L_GLOW, L_OUTLINE, L_COMETS, L_HISTORY, L_OLD, L_IN, L_OUT, L_TIME, L_POP, L_OFFSET, L_WALLS),
 
         f("crosshair", "Własny celownik", "Kształt, kolor i ruch", Icon.CROSSHAIR, FIGHT, false, CROSS_SHAPE, CROSS_COLOR, CROSS_SIZE, CROSS_GAP, CROSS_WIDTH,
             CROSS_DOT, CROSS_EDGE, CROSS_MOVE, CROSS_ENEMY),
@@ -183,6 +207,8 @@ public record Feature(String id, String name, String about, String icon, int tab
         f("reach", "Odległość ciosu", "Z ostatniego trafienia", Icon.RULER, FIGHT, false),
         f("shake", "Mniej trzęsienia", "Kamera przy obrażeniach", Icon.VIBRATE, FIGHT, false, SHAKE),
         f("sprint", "Stały sprint", "Biegniesz bez trzymania", Icon.PERSON_SIMPLE_RUN, FIGHT, false),
+
+        f("sneak", "Stałe skradanie", "Najlepiej pod klawiszem", Icon.SNEAKER, FIGHT, false),
 
         f("wings", "Skrzydła", "Machają, gdy biegniesz", Icon.BUTTERFLY, SELF, false, WING_STYLE, WING_COLOR, WING_TIP, WING_SIZE, WING_SPEED),
         f("halo", "Aureola", "Świeci nad głową", Icon.CIRCLE_DASHED, SELF, false, HALO_STYLE, HALO_COLOR, HALO_SIZE, HALO_HEIGHT),
@@ -221,6 +247,9 @@ public record Feature(String id, String name, String about, String icon, int tab
         f("hotbar", "Pasek przedmiotów", "Szkło i płynny wybór", Icon.RECTANGLE, SKIN, true, BAR_COLOR, BAR_SMOOTH),
         f("dark", "Ciemny ekwipunek", "Skrzynie i plecak bez szarości", Icon.BACKPACK, SKIN, true),
         f("tooltip", "Opisy przedmiotów", "Szklane dymki", Icon.CHAT_TEXT, SKIN, true),
+        f("shulker", "Podgląd shulkera", "Zawartość bez otwierania", Icon.PACKAGE, SKIN, true),
+        f("titles", "Mniejsze napisy", "Te wielkie na środku ekranu", Icon.TEXT_AA, SKIN, false, TITLE_SIZE),
+        f("boss", "Ukryj pasek bossa", "Ten u góry ekranu", Icon.CROWN, SKIN, false),
         f("board", "Ukryj tabelę wyników", "Ta z prawej strony", Icon.LIST_NUMBERS, SKIN, false),
         f("tint", "Własny smak", "Działa ze smakiem „Własny”", Icon.PAINT_BUCKET, SKIN, true, HUE, HUE_SAT),
 
@@ -235,6 +264,9 @@ public record Feature(String id, String name, String about, String icon, int tab
         f("blocks", "Dalekie skrzynie", "Też tabliczki, głowy i banery", Icon.TREASURE_CHEST, SPEED, false, FAR_BLOCKS),
         f("dust", "Mniej cząsteczek", "Dym, kryty i wybuchy", Icon.CLOUD_FOG, SPEED, false, DUST),
         f("still", "Bez animacji tekstur", "Woda, lawa i ogień stoją", Icon.IMAGES, SPEED, false));
+
+    /** Oznaczone jako nowe w menu. */
+    public static final java.util.Set<String> FRESH = java.util.Set.of("island", "tps", "food", "xp", "online", "stoper", "worn", "sneak", "shulker", "titles", "boss", "lyrics");
 
     private static final java.util.Map<String, Feature> BY_ID = new java.util.HashMap<>();
 

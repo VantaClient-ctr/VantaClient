@@ -15,6 +15,7 @@ import pl.vanta.client.Feature;
 import pl.vanta.client.Vanta;
 import pl.vanta.client.fx.Quality;
 import pl.vanta.client.gui.Draw;
+import pl.vanta.client.gui.LyricsEditor;
 import pl.vanta.client.gui.VantaScreen;
 
 import java.util.ArrayList;
@@ -26,9 +27,8 @@ public final class LyricsWorld {
     private static final int[][] COLORS = {null, {0xFFFFD166, 0xFFFF4D2E}, {0xFF8BE9FF, 0xFF3D7BFF}, {0xFF7CFFCB, 0xFFB388FF},
         {0xFFFFF1B8, 0xFFE0A030}, {0xFFFFFFFF, 0xFFD6DEE6}};
     private static final int WRAP = 230, ROW = 15;
-    private static final long FADE = 380;
     /** Zdanie pokazywane w edytorze, gdy nic nie gra. */
-    private static final List<Lyrics.Line> SAMPLE = Lyrics.parse("[00:00]Tak będzie wyglądał tekst piosenki\n[00:04]Zmień ustawienia i patrz na podgląd\n[00:08]", 8000);
+    public static final List<Lyrics.Line> SAMPLE = Lyrics.parse("[00:00]Tak będzie wyglądał tekst piosenki\n[00:04]Zmień ustawienia i patrz na podgląd\n[00:08]", 8000);
 
     private static float yaw, pitch;
     private static Vec3 anchor;
@@ -46,6 +46,9 @@ public final class LyricsWorld {
         }
         List<Lyrics.Line> lines = Lyrics.lines;
         long now = Music.position() + Math.round(Feature.L_OFFSET.get() * 1000);
+        if (mc.screen instanceof LyricsEditor) {
+            return; // Edytor ma własny podgląd.
+        }
         boolean editing = mc.screen instanceof VantaScreen s && s.editing("lyrics");
         if (lines.isEmpty() && editing) {
             lines = SAMPLE;
@@ -64,7 +67,7 @@ public final class LyricsWorld {
         Vec3 cam = camera.getPosition();
         if (!fixed || anchor == null || anchorFor != lines || anchor.distanceTo(cam) > dist + 24) {
             // Tekst dogania wzrok z lekkim opóźnieniem, dzięki czemu nie drży.
-            float k = fixed ? 1 : 1 - (float) Math.exp(-dt * 7);
+            float k = fixed ? 1 : 1 - (float) Math.exp(-dt * Feature.L_SMOOTH.get());
             yaw += Mth.wrapDegrees(camera.getYRot() - yaw) * k;
             pitch += (camera.getXRot() * 0.8f - pitch) * k;
             anchor = cam.add(Vec3.directionFromRotation(pitch, yaw).scale(dist)).add(0, height, 0);
@@ -75,12 +78,26 @@ public final class LyricsWorld {
         Vec3 at = anchor.subtract(cam);
         pose.translate(at.x, at.y, at.z);
         pose.mulPose(new Quaternionf().rotationYXZ((180 - yaw) * Mth.DEG_TO_RAD, -pitch * Mth.DEG_TO_RAD, 0));
+        turn(pose);
         float s = 0.011f * Feature.L_SIZE.get() * (float) Math.sqrt(dist / 4) * 1.6f;
         pose.scale(s, -s, s);
 
         MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
+        scene(pose, buffers, lines, i, now);
+        buffers.endBatch();
+    }
+
+    /** Ustawiony obrót i przechylenie całego napisu. */
+    public static void turn(PoseStack pose) {
+        pose.mulPose(Axis.YP.rotationDegrees(Feature.L_TURN.get()));
+        pose.mulPose(Axis.ZP.rotationDegrees(-Feature.L_TILT.get()));
+    }
+
+    /** Wers z historią, efektami i kometami. Używa go też podgląd w edytorze. */
+    public static void scene(PoseStack pose, MultiBufferSource buffers, List<Lyrics.Line> lines, int i, long now) {
+        float FADE = Feature.L_TIME.get() * 1000;
         Lyrics.Line line = lines.get(i);
-        float in = ease((now - line.start()) / (float) FADE);
+        float in = ease((now - line.start()) / FADE);
         boolean ended = now > line.end();
         int history = Feature.L_HISTORY.index();
 
@@ -97,17 +114,17 @@ public final class LyricsWorld {
                     pose.translate(0, -Mth.lerp(in, up - h, up), 0);
                     pose.scale(0.72f, 0.72f, 1);
                     effect(pose, Feature.L_OUT.index(), 1 - fade, -1);
-                    line(pose, buffers, old, Long.MAX_VALUE / 2, 0.5f * fade / k, 0);
+                    line(pose, buffers, old, Long.MAX_VALUE / 2, Feature.L_OLD.get() * Feature.L_ALPHA.get() * fade / k, 0);
                     pose.popPose();
                 }
             }
         }
-        float out = ended ? 1 - ease((now - line.end()) / (float) FADE) : 1;
+        float out = ended ? 1 - ease((now - line.end()) / FADE) : 1;
         if (out > 0.01f) {
             pose.pushPose();
             effect(pose, Feature.L_IN.index(), 1 - in, 1);
             effect(pose, Feature.L_OUT.index(), 1 - out, -1);
-            float a = in * out;
+            float a = in * out * Feature.L_ALPHA.get();
             if (Feature.L_STYLE.index() == 2) {
                 scattered(pose, buffers, line, now, a);
             } else {
@@ -116,7 +133,6 @@ public final class LyricsWorld {
             }
             pose.popPose();
         }
-        buffers.endBatch();
     }
 
     private static float ease(float t) {
@@ -147,7 +163,11 @@ public final class LyricsWorld {
     }
 
     private static int color(float t) {
-        int[] c = COLORS[Feature.L_COLOR.index()];
+        int mode = Feature.L_COLOR.index();
+        if (mode == 6) {
+            return Feature.L_ONE.color(t * 0.3f);
+        }
+        int[] c = mode == 7 ? new int[] {Feature.L_ONE.color(), Feature.L_TWO.color(0.4f)} : COLORS[mode];
         int tint = Vanta.config.tint();
         int a = c == null ? Draw.mix(tint, 0xFFFFFFFF, 0.45f) : c[0], b = c == null ? tint : c[1];
         // Przejście powoli płynie, żeby kolory żyły.
@@ -222,6 +242,7 @@ public final class LyricsWorld {
             float sung = byWord ? ease((now - s.word.start()) / 220f) : 1;
             float pop = byWord ? sung * (1 - Mth.clamp((now - s.word.end()) / 260f, 0, 1)) : 0;
             pose.pushPose();
+            pop *= Feature.L_POP.get();
             pose.translate(s.x + s.width / 2, s.y - pop * 1.6f, 0);
             pose.scale(1 + pop * 0.07f, 1 + pop * 0.07f, 1);
             int c = Draw.mix(0xFFDDE3E8, color(s.mid), sung);
@@ -274,14 +295,14 @@ public final class LyricsWorld {
                 pose.pushPose();
                 pose.translate(Mth.cos(a) * half, Mth.sin(a) * tall, Mth.sin(a) * 10);
                 pose.scale(0.5f + 0.9f * fade, 0.5f + 0.9f * fade, 1);
-                dot.draw(pose, buffers, Draw.alpha(color(i * 0.7f), alpha * fade * fade), 0, 0);
+                dot.draw(pose, buffers, 0, Draw.alpha(color(i * 0.7f), alpha * fade * fade), 0, 0);
                 pose.popPose();
             }
         }
     }
 
     private static void word(PoseStack pose, MultiBufferSource buffers, String text, int color, float alpha, float glow) {
-        baked(text).draw(pose, buffers, Draw.alpha(color, alpha), glow > 0.01f && Quality.level() > 0.5f ? Draw.alpha(color, alpha * glow * 0.24f) : 0,
+        baked(text).draw(pose, buffers, Feature.L_DEPTH.index(), Draw.alpha(color, alpha), glow > 0.01f && Quality.level() > 0.5f ? Draw.alpha(color, alpha * glow * 0.24f) : 0,
             Feature.L_OUTLINE.on() ? Draw.alpha(0xFF08090C, alpha * 0.26f) : 0);
     }
 }

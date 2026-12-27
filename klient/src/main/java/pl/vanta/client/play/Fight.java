@@ -12,6 +12,9 @@ import pl.vanta.client.fx.Visuals;
 
 /** Trafienia pod rząd, odległość ostatniego ciosu i stały sprint. */
 public final class Fight {
+    private static boolean sneaking;
+    /** Kiedy ruszył stoper. Zero, gdy stoi. */
+    public static long started;
     public static int combo;
     public static double reach;
     public static long hitAt;
@@ -63,5 +66,11 @@ public final class Fight {
         if (Vanta.config.on("sprint") && mc.screen == null) {
             mc.options.keySprint.setDown(true);
         }
+        boolean sneak = Vanta.config.on("sneak") && mc.screen == null;
+        if (sneak || sneaking) {
+            mc.options.keyShift.setDown(sneak);
+        }
+        sneaking = sneak;
+        started = !Vanta.config.on("stoper") ? 0 : started == 0 ? System.currentTimeMillis() : started;
     }
 }

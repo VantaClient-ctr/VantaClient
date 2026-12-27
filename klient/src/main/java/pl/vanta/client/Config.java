@@ -33,6 +33,15 @@ public final class Config {
         public int x, y, z, color;
     }
 
+    /** Zapisany stan klienta. */
+    public static final class Profile {
+        public int flavor;
+        public Map<String, Boolean> features = new HashMap<>();
+        public Map<String, Place> places = new HashMap<>();
+        public Map<String, Float> numbers = new HashMap<>();
+        public Map<String, String> texts = new HashMap<>();
+    }
+
     public int flavor = 0;
     public Map<String, Boolean> features = new HashMap<>();
     public Map<String, Place> places = new HashMap<>();
@@ -42,6 +51,12 @@ public final class Config {
     public Map<String, Integer> keys = new HashMap<>();
     /** Punkty na mapie, osobno dla każdego świata i serwera. */
     public Map<String, List<Point>> points = new HashMap<>();
+    /** Własne profile gracza i nazwa włączonego. */
+    public Map<String, Profile> profiles = new java.util.LinkedHashMap<>();
+    public String profile = "";
+    /** Funkcje oznaczone gwiazdką. */
+    public List<String> stars = new java.util.ArrayList<>();
+    public boolean rows = false;
     /** Która wersja ustawień wydajności była już zastosowana. */
     public int tuned = 0;
 
@@ -75,7 +90,7 @@ public final class Config {
         try {
             if (Files.exists(FILE)) {
                 Config c = GSON.fromJson(Files.readString(FILE), Config.class);
-                if (c != null && c.features != null && c.places != null && c.numbers != null && c.texts != null && c.keys != null && c.points != null) {
+                if (c != null && c.features != null && c.places != null && c.numbers != null && c.texts != null && c.keys != null && c.points != null && c.profiles != null && c.profile != null && c.stars != null) {
                     return c;
                 }
             }
@@ -86,6 +101,8 @@ public final class Config {
     }
 
     public void save() {
+        // Zmiany od razu trafiają do włączonego własnego profilu.
+        profiles.computeIfPresent(profile, (n, p) -> Profiles.snapshot());
         try {
             Path tmp = FILE.resolveSibling("vanta.json.tmp");
             Files.writeString(tmp, GSON.toJson(this));

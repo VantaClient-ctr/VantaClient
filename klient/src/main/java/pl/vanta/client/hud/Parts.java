@@ -16,6 +16,7 @@ import pl.vanta.client.Vanta;
 import pl.vanta.client.fx.Quality;
 import pl.vanta.client.gui.Draw;
 import pl.vanta.client.music.Music;
+import pl.vanta.client.play.Fight;
 import pl.vanta.client.play.Lore;
 
 import java.util.List;
@@ -80,6 +81,11 @@ final class Parts {
         return s < 3600 ? String.format("%d:%02d", s / 60, s % 60) : String.format("%d:%02d:%02d", s / 3600, s / 60 % 60, s % 60);
     }
 
+    static String stoper(Minecraft mc) {
+        long ms = Fight.started == 0 ? 0 : System.currentTimeMillis() - Fight.started;
+        return String.format("%d:%02d,%d", ms / 60000, ms / 1000 % 60, ms / 100 % 10);
+    }
+
     static String speed(Minecraft mc) {
         double d = Math.hypot(mc.player.getX() - mc.player.xo, mc.player.getZ() - mc.player.zo) * 20;
         return String.format(java.util.Locale.ROOT, "%.1f", d).replace('.', ',') + " bl./s";
@@ -93,6 +99,113 @@ final class Parts {
     static String memory(Minecraft mc) {
         Runtime r = Runtime.getRuntime();
         return (r.totalMemory() - r.freeMemory()) / 1048576 + " / " + r.maxMemory() / 1048576 + " MB";
+    }
+
+    /** Mała pigułka u góry ekranu. Rozszerza się, gdy zaczyna grać piosenka. */
+    static final class Island extends HudPart {
+        private float wide = 60;
+        private long at;
+
+        Island() {
+            super("island", 0.5f, 0);
+        }
+
+        private static String left() {
+            String t = java.time.LocalTime.now().format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"));
+            return Feature.ISLAND_FPS.on() ? t + "   " + Minecraft.getInstance().getFps() + " FPS" : t;
+        }
+
+        private static Component song() {
+            Music.Track t = Music.track();
+            return t == null || !t.playing || !Feature.ISLAND_SONG.on() ? null : Draw.fit(t.title, 110);
+        }
+
+        @Override
+        public int width() {
+            return Math.round(wide);
+        }
+
+        @Override
+        public int height() {
+            return 22;
+        }
+
+        @Override
+        public void draw(GuiGraphics g, boolean preview) {
+            Component left = Draw.ui(left()), song = song();
+            float want = Draw.width(left) + 34 + (song == null ? 0 : Draw.width(song) + 36);
+            long now = System.nanoTime();
+            wide += (want - wide) * (1 - (float) Math.exp(-Math.min(0.1f, (now - at) / 1e9f) * 9));
+            at = now;
+            int tint = Vanta.config.tint();
+            Draw.shadow(g, 0, 0, wide, 22, 8, 0x70000000);
+            Draw.round(g, 0, 0, wide, 22, 11, 0xF2121419, 0xF2070809);
+            Draw.image(g, Vanta.id("textures/logo.png"), 5, 4, 14, 0, 1, 0xFFFFFFFF);
+            Draw.text(g, left, 24, 7.2f, 1, 0xFFFFFFFF);
+            float x = 24 + Draw.width(left) + 9, show = song == null ? 0 : Math.clamp(1 - (want - wide) / 40, 0, 1);
+            if (show > 0.05f) {
+                Draw.round(g, x, 6, 0.5f, 10, 0, Draw.alpha(0x50FFFFFF, show));
+                // Słupki tańczą, póki piosenka gra.
+                for (int i = 0; i < 4; i++) {
+                    float h = 3 + 7 * (float) Math.abs(Math.sin(System.currentTimeMillis() % 100000 / 260.0 * (1 + i * 0.23) + i * 1.7));
+                    Draw.round(g, x + 7 + i * 3.2f, 11 - h / 2, 2, h, 1, Draw.alpha(Draw.mix(tint, 0xFFFFFFFF, 0.2f), show));
+                }
+                Draw.text(g, song, x + 23, 7.2f, 1, Draw.alpha(0xFFFFFFFF, show));
+            }
+        }
+    }
+
+    /** Ostrzeżenie o zbroi albo narzędziu, które zaraz się zepsuje. */
+    static final class Worn extends HudPart {
+        private static final ItemStack SAMPLE = new ItemStack(Items.DIAMOND_CHESTPLATE);
+
+        Worn() {
+            super("worn", 0.5f, 0.72f);
+        }
+
+        private static ItemStack item(boolean preview) {
+            var p = Minecraft.getInstance().player;
+            for (EquipmentSlot s : EquipmentSlot.values()) {
+                ItemStack i = p.getItemBySlot(s);
+                if (i.isDamageableItem() && left(i) <= Feature.WORN_AT.get()) {
+                    return i;
+                }
+            }
+            return preview ? SAMPLE : ItemStack.EMPTY;
+        }
+
+        private static float left(ItemStack i) {
+            return 100f * (i.getMaxDamage() - i.getDamageValue()) / i.getMaxDamage();
+        }
+
+        private static Component label(ItemStack i) {
+            return Draw.ui("Zaraz się zepsuje: " + Math.max(0, Math.round(left(i))) + "%");
+        }
+
+        @Override
+        public boolean visible(boolean preview) {
+            return !item(preview).isEmpty();
+        }
+
+        @Override
+        public int width() {
+            return Draw.width(label(item(true))) + 34;
+        }
+
+        @Override
+        public int height() {
+            return 22;
+        }
+
+        @Override
+        public void draw(GuiGraphics g, boolean preview) {
+            ItemStack i = item(true);
+            float beat = 0.5f + 0.5f * (float) Math.sin(System.currentTimeMillis() % 100000 / 220.0);
+            Draw.shadow(g, 0, 0, width(), 22, 8, Draw.alpha(0xFFFF3B3B, 0.25f + 0.3f * beat));
+            Draw.round(g, 0, 0, width(), 22, 8, 0xF0401318, 0xF0240A0D);
+            g.renderItem(i, 5, 3);
+            Draw.text(g, label(i), 26, 7.2f, 1, 0xFFFFC9C9);
+        }
     }
 
     /** Pasek z kierunkami świata. */

@@ -9,6 +9,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import org.joml.Matrix4f;
+import pl.vanta.client.gui.Draw;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -106,19 +107,21 @@ final class Baked {
     }
 
     /** Kolor zero oznacza, że danej warstwy nie ma. */
-    void draw(PoseStack pose, MultiBufferSource buffers, int color, int glow, int edge) {
+    void draw(PoseStack pose, MultiBufferSource buffers, int depth, int color, int glow, int edge) {
         Matrix4f m = pose.last().pose();
         float[] d;
         for (Map.Entry<RenderType, Mesh> e : meshes.entrySet()) {
             VertexConsumer out = buffers.getBuffer(e.getKey());
             Mesh mesh = e.getValue();
             d = mesh.data;
-            for (int pass = 0; pass < DX.length; pass++) {
-                int c = pass < GLOW ? glow : pass < GLOW + EDGE ? edge : color;
+            for (int step = -depth; step < DX.length; step++) {
+                // Najpierw boki litery: ciemniejsze kopie cofnięte w głąb. Potem poświata, obrys i sama litera.
+                boolean back = step < 0;
+                int pass = back ? 0 : step, c = back ? Draw.mix(color, color & 0xFF000000, 0.62f) : pass < GLOW ? glow : pass < GLOW + EDGE ? edge : color;
                 if (c >>> 24 < 5) {
                     continue; // Gra traktuje prawie zerową przezroczystość jak pełny kolor.
                 }
-                float ox = DX[pass], oy = DY[pass], oz = pass * 0.004f;
+                float ox = back ? -step * 0.32f : DX[pass], oy = back ? -step * 0.32f : DY[pass], oz = back ? step * 0.7f : pass * 0.004f;
                 for (int i = 0; i < mesh.n * STRIDE; i += STRIDE) {
                     float x = d[i] + ox, y = d[i + 1] + oy, z = d[i + 2] + oz;
                     out.addVertex(m.m00() * x + m.m10() * y + m.m20() * z + m.m30(), m.m01() * x + m.m11() * y + m.m21() * z + m.m31(),
