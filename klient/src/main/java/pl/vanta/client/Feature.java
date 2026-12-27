@@ -191,6 +191,8 @@ public record Feature(String id, String name, String about, String icon, int tab
         f("stoper", "Stoper", "Rusza po włączeniu", Icon.TIMER, HUD, false),
         f("worn", "Zaraz się zepsuje", "Ostrzega o zużytych rzeczach", Icon.WARNING, HUD, true, WORN_AT),
 
+        f("pack", "Paczka zasobów", "Której teraz używasz", Icon.STACK, HUD, false),
+
         f("song", "Teraz gra", "Okładka, tytuł i czas", Icon.MUSIC_NOTES, MUSIC, true),
         f("lyrics", "Tekst w świecie", "Słowa piosenki w 3D", Icon.QUOTES, MUSIC, true, L_STYLE, L_FONT, L_COLOR, L_ONE, L_TWO, L_ALPHA, L_FOLLOW, L_DISTANCE,
             L_SIZE, L_HEIGHT, L_TURN, L_TILT, L_SMOOTH, L_DEPTH, L_GLOW, L_OUTLINE, L_COMETS, L_HISTORY, L_OLD, L_IN, L_OUT, L_TIME, L_POP, L_OFFSET, L_WALLS),
@@ -208,6 +210,8 @@ public record Feature(String id, String name, String about, String icon, int tab
         f("shake", "Mniej trzęsienia", "Kamera przy obrażeniach", Icon.VIBRATE, FIGHT, false, SHAKE),
         f("sprint", "Stały sprint", "Biegniesz bez trzymania", Icon.PERSON_SIMPLE_RUN, FIGHT, false),
 
+        f("boxes", "Hitboxy", "Ramki wokół stworzeń i graczy", Icon.BOUNDING_BOX, FIGHT, false),
+        f("tnt", "Czas do wybuchu", "Odliczanie nad TNT", Icon.BOMB, FIGHT, false),
         f("sneak", "Stałe skradanie", "Najlepiej pod klawiszem", Icon.SNEAKER, FIGHT, false),
 
         f("wings", "Skrzydła", "Machają, gdy biegniesz", Icon.BUTTERFLY, SELF, false, WING_STYLE, WING_COLOR, WING_TIP, WING_SIZE, WING_SPEED),
@@ -228,6 +232,7 @@ public record Feature(String id, String name, String about, String icon, int tab
         f("back", "Kamera z tyłu", "Odległość po naciśnięciu F5", Icon.VIDEO_CAMERA, WORLD, false, BACK),
         f("wide", "Rozciągnięty obraz", "Postacie szersze albo węższe", Icon.RESIZE, WORLD, false, WIDE),
         f("lying", "Przedmioty na płasko", "Leżą zamiast się kręcić", Icon.SHAPES, WORLD, false),
+        f("chunks", "Granice chunków", "Siatka świata co 16 bloków", Icon.GRID_NINE, WORLD, false),
         f("bright", "Pełna jasność", "Widać w każdej jaskini", Icon.LIGHTBULB, WORLD, false),
         f("time", "Pora dnia", "Wybierasz godzinę", Icon.MOON_STARS, WORLD, false, TIME, TIME_RUN),
         f("weather", "Pogoda", "Słońce, śnieg albo burza", Icon.CLOUD_SNOW, WORLD, false, WEATHER),
@@ -266,7 +271,7 @@ public record Feature(String id, String name, String about, String icon, int tab
         f("still", "Bez animacji tekstur", "Woda, lawa i ogień stoją", Icon.IMAGES, SPEED, false));
 
     /** Oznaczone jako nowe w menu. */
-    public static final java.util.Set<String> FRESH = java.util.Set.of("island", "tps", "food", "xp", "online", "stoper", "worn", "sneak", "shulker", "titles", "boss", "lyrics");
+    public static final java.util.Set<String> FRESH = java.util.Set.of("island", "tps", "food", "xp", "online", "stoper", "worn", "sneak", "shulker", "titles", "boss", "lyrics", "pack", "boxes", "tnt", "chunks");
 
     private static final java.util.Map<String, Feature> BY_ID = new java.util.HashMap<>();
 

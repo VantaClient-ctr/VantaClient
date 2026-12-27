@@ -25,6 +25,7 @@ import pl.vanta.client.gui.VantaScreen;
 import pl.vanta.client.hud.Hud;
 import pl.vanta.client.music.LyricsWorld;
 import pl.vanta.client.music.Music;
+import pl.vanta.client.play.Extras;
 import pl.vanta.client.play.Fight;
 import pl.vanta.client.play.Hotkeys;
 import pl.vanta.client.play.Lore;
@@ -71,6 +72,7 @@ public final class Vanta implements ClientModInitializer {
             Perf.tick(mc);
             Hotkeys.tick(mc);
             Commands.tick(mc);
+            Extras.tick(mc);
             Points.tick(mc);
             while (pointKey.consumeClick()) {
                 if (mc.screen == null && config.on("points")) {
@@ -117,8 +119,27 @@ public final class Vanta implements ClientModInitializer {
         });
     }
 
+    /** Polska nazwa klawisza, bo gra bez polskiego języka pokazuje angielską. */
+    public static String keyName(InputConstants.Key k) {
+        return k == null ? "Brak" : switch (k.getName()) {
+            case "key.keyboard.right.shift" -> "Prawy Shift";
+            case "key.keyboard.left.shift" -> "Lewy Shift";
+            case "key.keyboard.right.control" -> "Prawy Ctrl";
+            case "key.keyboard.left.control" -> "Lewy Ctrl";
+            case "key.keyboard.right.alt" -> "Prawy Alt";
+            case "key.keyboard.left.alt" -> "Lewy Alt";
+            case "key.keyboard.space" -> "Spacja";
+            case "key.keyboard.up" -> "Strzałka w górę";
+            case "key.keyboard.down" -> "Strzałka w dół";
+            case "key.keyboard.left" -> "Strzałka w lewo";
+            case "key.keyboard.right" -> "Strzałka w prawo";
+            case "key.mouse.middle" -> "Kółko myszy";
+            default -> k.getDisplayName().getString().toUpperCase();
+        };
+    }
+
     public static String keyName(KeyMapping k) {
-        return k.getTranslatedKeyMessage().getString().toUpperCase();
+        return keyName(k.isUnbound() ? null : InputConstants.getKey(k.saveString()));
     }
 
     private static KeyMapping key(String name, int code) {

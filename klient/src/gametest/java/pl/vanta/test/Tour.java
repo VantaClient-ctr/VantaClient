@@ -163,6 +163,11 @@ public class Tour implements FabricClientGameTest {
                 Vanta.config.stars.add("wings");
                 Vanta.config.profiles.put("Mój profil", pl.vanta.client.Profiles.snapshot());
                 ((VantaScreen) mc.screen).tab(-1);
+                Vanta.config.toggle("clock");
+                if (!pl.vanta.client.Profiles.snapshot().features.get("clock")) {
+                    throw new AssertionError("Profil nie pamięta zmiany");
+                }
+                Vanta.config.toggle("clock");
             });
             t.waitTicks(16);
             big(t, "3-wszystko");
@@ -279,11 +284,28 @@ public class Tour implements FabricClientGameTest {
             big(t, "6e-ekwipunek");
             world.getServer().runCommand("item replace entity @p container.0 with minecraft:shulker_box[container=[{slot:0,item:{id:diamond,count:12}},{slot:4,item:{id:golden_apple,count:5}},{slot:13,item:{id:ender_pearl,count:16}}]]");
             t.waitTicks(4);
-            t.getInput().setCursorPos(588, 575);
+            t.getInput().setCursorPos(656, 584);
             t.waitTicks(4);
             t.takeScreenshot("6e-shulker");
             t.setScreen(() -> null);
-            t.runOnClient(mc -> mc.player.connection.sendCommand("title @s title \"Duży napis\""));
+            t.runOnClient(mc -> {
+                for (String f : new String[] {"titles", "boxes", "tnt", "chunks", "pack", "island", "compass"}) {
+                    Vanta.config.features.put(f, true);
+                }
+            });
+            world.getServer().runCommand("title @a times 5 40 5");
+            world.getServer().runCommand("title @a title \"Duży napis\"");
+            world.getServer().runCommand("execute at @p run summon tnt ^2 ^ ^7 {fuse:100}");
+            world.getServer().runCommand("item replace entity @p armor.head with minecraft:diamond_helmet[damage=345]");
+            t.waitTicks(18);
+            big(t, "6f-dodatki");
+            t.waitTicks(100);
+            world.getServer().runCommand("item replace entity @p armor.head with minecraft:diamond_helmet");
+            t.runOnClient(mc -> {
+                for (String f : new String[] {"titles", "boxes", "tnt", "chunks", "pack", "island", "compass"}) {
+                    Vanta.config.features.put(f, false);
+                }
+            });
             t.runOnClient(mc -> {
                 Vanta.config.flavor = 0;
                 Vanta.config.features.put("weather", false);

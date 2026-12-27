@@ -40,7 +40,7 @@ public record Preset(String name, String about, String icon, int from, int to, L
             // Wydajność i rzeczy osobiste zostają tak, jak ustawił je gracz.
             Consumer<Feature> set = f -> {
                 if (!KEEP.contains(f.id())) {
-                    c.features.put(f.id(), BASE.contains(f.id()) || on.contains(f.id()));
+                    c.features.put(f.id(), BASE.contains(f.id()) && !(f.id().equals("song") && on.contains("island")) || on.contains(f.id()));
                 }
             };
             Feature.ALL.forEach(set);

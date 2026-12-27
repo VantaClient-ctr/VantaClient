@@ -216,6 +216,16 @@ final class Parts {
             super("compass", 0.5f, 0);
         }
 
+        /** Gdy wyspa jest włączona, kompas zjeżdża pod nią. */
+        @Override
+        public Config.Place place() {
+            if (!Vanta.config.on("island") || Vanta.config.places.containsKey(id)) {
+                return super.place();
+            }
+            float h = Minecraft.getInstance().getWindow().getGuiScaledHeight() - 2f * Hud.MARGIN - height();
+            return new Config.Place(0.5f, 27 / Math.max(1, h));
+        }
+
         @Override
         public int width() {
             return 160;

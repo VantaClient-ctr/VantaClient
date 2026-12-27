@@ -29,6 +29,7 @@ public final class Hud {
         new Parts.Info("xp", mc -> "Poziom " + mc.player.experienceLevel + ", brakuje " + Math.max(0, Math.round((1 - mc.player.experienceProgress) * mc.player.getXpNeededForNextLevel()))),
         new Parts.Info("online", mc -> mc.getConnection() == null ? "Graczy: 1" : "Graczy: " + mc.getConnection().getOnlinePlayers().size()),
         new Parts.Info("stoper", Parts::stoper),
+        new Parts.Info("pack", pl.vanta.client.play.Extras::pack),
         new Parts.Island(),
         new Parts.Worn(),
         new Parts.Compass(),

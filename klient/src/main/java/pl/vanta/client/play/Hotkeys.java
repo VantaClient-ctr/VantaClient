@@ -17,7 +17,7 @@ public final class Hotkeys {
 
     public static String name(String id) {
         Integer k = Vanta.config.keys.get(id);
-        return k == null ? "brak" : InputConstants.Type.KEYSYM.getOrCreate(k).getDisplayName().getString().toUpperCase();
+        return k == null ? "brak" : Vanta.keyName(InputConstants.Type.KEYSYM.getOrCreate(k));
     }
 
     public static void tick(Minecraft mc) {
