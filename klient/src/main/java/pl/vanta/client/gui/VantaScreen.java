@@ -1072,7 +1072,7 @@ public final class VantaScreen extends Screen {
 
     @Override
     public boolean mouseReleased(double sx, double sy, int button) {
-        rows.relmotion.to();
+        rows.release();
         return super.mouseReleased(sx, sy, button);
     }
 
